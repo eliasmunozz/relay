@@ -1,0 +1,269 @@
+<rl-page title="Asistente IA">
+  <rl-settings-nav rlPageNav />
+
+  <p class="intro rl-muted">
+    Un asistente con IA responde en el chat de un sitio cuando tú decidas, y deriva a tu equipo lo
+    que no puede resolver.
+  </p>
+
+  <div class="messages" aria-live="polite">
+    @if (notice(); as message) {
+      <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+    }
+    @if (actionError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </div>
+
+  @if (sites().length > 0) {
+    <div class="rl-fields site-fields">
+      <rl-field label="Sitio" for="assistant-site" help="Solo aparecen los sitios con chat web.">
+        <select #siteSelect id="assistant-site" rlControl (change)="selectSite(siteSelect.value)">
+          @for (option of sites(); track option.id) {
+            <option [value]="option.id" [selected]="option.id === selected()?.id">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </rl-field>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando asistente…</p>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      {{ loadError }}
+      <button type="button" rlAlertAction rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else if (settings(); as current) {
+    @if (!current.aiAvailable) {
+      <rl-alert tone="warning" class="ai-notice">
+        {{ aiReasonText() }} Mientras tanto, las conversaciones las atiende tu equipo.
+      </rl-alert>
+    }
+
+    <form class="assistant-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div class="rl-fields">
+        <rl-field
+          label="Asistente"
+          for="assistant-enabled"
+          help="Con el asistente apagado, el chat sigue atendiéndose solo con personas."
+          [error]="serverErrors().enabled ?? null"
+        >
+          <label class="rl-check">
+            <input
+              id="assistant-enabled"
+              type="checkbox"
+              rlSwitch
+              formControlName="enabled"
+              aria-describedby="assistant-enabled-help"
+            />
+            Activar el asistente en este sitio
+          </label>
+        </rl-field>
+
+        <rl-field
+          label="Nombre visible"
+          for="assistant-name"
+          help="Así lo verán tus clientes, con la etiqueta IA."
+          [required]="true"
+          [error]="fieldError('name')"
+        >
+          <input
+            id="assistant-name"
+            rlControl
+            type="text"
+            formControlName="name"
+            autocomplete="off"
+            [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          />
+        </rl-field>
+
+        <rl-field
+          label="Cuándo atiende"
+          for="assistant-mode-ALWAYS"
+          [error]="serverErrors().mode ?? null"
+        >
+          <div class="rl-choices">
+            @for (mode of modes; track mode) {
+              <label class="rl-check">
+                <input
+                  type="radio"
+                  formControlName="mode"
+                  [id]="'assistant-mode-' + mode"
+                  [value]="mode"
+                />
+                {{ modeLabels[mode] }}
+              </label>
+            }
+          </div>
+        </rl-field>
+
+        <rl-field
+          label="Áreas"
+          for="assistant-areas"
+          help="Si no marcas ninguna, atiende en todas."
+          [error]="serverErrors().teamIds ?? null"
+        >
+          @if (areas().length === 0) {
+            <p class="rl-muted rl-small">
+              Este chat web todavía no ofrece áreas. Agrégalas en
+              <a [routerLink]="['/ajustes/canales', channel()?.id]">el chat web</a>.
+            </p>
+          } @else {
+            <div id="assistant-areas" class="areas" role="group">
+              @for (area of areas(); track area.id) {
+                <label class="rl-check">
+                  <input
+                    type="checkbox"
+                    [checked]="isAreaChecked(area.id)"
+                    (change)="toggleArea(area.id, $event)"
+                  />
+                  {{ area.name }}
+                </label>
+              }
+            </div>
+          }
+        </rl-field>
+
+        <rl-field
+          label="Instrucciones"
+          for="assistant-instructions"
+          help="Tono, qué puede responder y qué debe derivar."
+          [error]="fieldError('instructions')"
+        >
+          <textarea
+            id="assistant-instructions"
+            rlControl
+            rows="4"
+            formControlName="instructions"
+            [attr.aria-invalid]="fieldError('instructions') ? 'true' : null"
+          ></textarea>
+          <span
+            class="rl-small counter"
+            [class.counter-over]="instructionsLength() > instructionsMaxLength"
+          >
+            {{ instructionsLength() }}/{{ instructionsMaxLength }}
+          </span>
+        </rl-field>
+
+        <rl-field
+          label="Conocimiento"
+          for="assistant-knowledge"
+          help="Políticas, horarios, despachos, cambios y preguntas frecuentes. Solo responde con lo que esté aquí."
+          [error]="fieldError('knowledge')"
+        >
+          <textarea
+            id="assistant-knowledge"
+            rlControl
+            rows="10"
+            formControlName="knowledge"
+            [attr.aria-invalid]="fieldError('knowledge') ? 'true' : null"
+          ></textarea>
+          <span
+            class="rl-small counter"
+            [class.counter-over]="knowledgeLength() > knowledgeMaxLength"
+          >
+            {{ knowledgeLength() }}/{{ knowledgeMaxLength }}
+          </span>
+        </rl-field>
+
+        <rl-field
+          label="Máximo de respuestas antes de derivar"
+          for="assistant-max-replies"
+          help="Al llegar a este número, el asistente deriva la conversación a tu equipo."
+          [error]="fieldError('maxReplies')"
+        >
+          <input
+            id="assistant-max-replies"
+            rlControl
+            type="number"
+            inputmode="numeric"
+            step="1"
+            min="1"
+            max="30"
+            formControlName="maxReplies"
+            [attr.aria-invalid]="fieldError('maxReplies') ? 'true' : null"
+          />
+        </rl-field>
+      </div>
+
+      <div class="rl-row">
+        <button type="submit" rlButton="primary" [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+
+    <rl-section
+      title="Probar el asistente"
+      sub="Usa lo que escribiste, aunque no lo hayas guardado."
+      headingId="assistant-test-title"
+      class="test"
+    >
+      <p class="rl-muted rl-small">Las pruebas usan tu cupo mensual de IA.</p>
+
+      <div class="transcript" role="log" aria-label="Prueba del asistente" aria-live="polite">
+        @if (turns().length === 0) {
+          <p class="rl-muted empty">Escribe un mensaje para empezar la prueba.</p>
+        }
+        @for (turn of turns(); track $index) {
+          @if (turn.kind === 'handoff') {
+            <p class="system">
+              <span>{{ turn.text }}</span>
+            </p>
+          } @else if (turn.role === 'AI') {
+            <div class="turn ai">
+              <span class="turn-name">{{ turn.name }} <rl-tag tone="blue">IA</rl-tag></span>
+              <p class="bubble">{{ turn.text }}</p>
+            </div>
+          } @else {
+            <div class="turn contact">
+              <p class="bubble">{{ turn.text }}</p>
+            </div>
+          }
+        }
+      </div>
+
+      @if (testError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+
+      <rl-field
+        label="Escribe como si fueras un cliente"
+        for="assistant-test-text"
+        layout="stack"
+        [help]="handedOff() ? 'Derivada a tu equipo. Reinicia la prueba para seguir.' : ''"
+      >
+        <textarea
+          id="assistant-test-text"
+          rlControl
+          rows="3"
+          [formControl]="visitorText"
+          [attr.maxlength]="testTextMaxLength"
+        ></textarea>
+      </rl-field>
+
+      <div class="rl-row">
+        <button
+          type="button"
+          rlButton="primary"
+          [disabled]="testing() || handedOff()"
+          (click)="sendTest()"
+        >
+          {{ testing() ? 'Pensando…' : 'Enviar' }}
+        </button>
+        @if (turns().length > 0) {
+          <button type="button" rlButton="ghost" [disabled]="testing()" (click)="restartTest()">
+            Reiniciar prueba
+          </button>
+        }
+      </div>
+    </rl-section>
+  } @else if (sites().length === 0) {
+    <rl-empty-state title="Primero crea el chat web de un sitio.">
+      <a rlButton routerLink="/ajustes/estructura">Ir a Sitios y áreas</a>
+    </rl-empty-state>
+  }
+</rl-page>

@@ -1,0 +1,38 @@
+.messages:empty {
+  display: none;
+}
+
+.messages {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.usage {
+  display: block;
+}
+
+.meter {
+  display: block;
+  width: min(320px, 100%);
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--rl-line-soft);
+}
+
+.meter__bar {
+  display: block;
+  height: 100%;
+  background: var(--rl-success);
+}
+
+.meter[data-level='high'] .meter__bar {
+  background: var(--rl-danger);
+}
+
+.ai-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}

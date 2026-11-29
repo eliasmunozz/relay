@@ -1,0 +1,10 @@
+<div class="link-row">
+  <input rlControl class="rl-mono" [id]="inputId()" type="text" readonly [value]="link()" />
+  <button type="button" rlButton rlSize="sm" (click)="copy()">
+    <svg lucideCopy aria-hidden="true"></svg
+    ><span class="rl-btn-label">{{ copied() ? 'Copiado' : 'Copiar' }}</span>
+  </button>
+</div>
+@if (copyFailed()) {
+  <rl-alert tone="danger">No pudimos copiar el enlace. Selecciónalo y cópialo a mano.</rl-alert>
+}

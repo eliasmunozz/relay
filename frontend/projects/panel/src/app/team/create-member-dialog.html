@@ -1,0 +1,90 @@
+<rl-dialog title="Crear usuario" [busy]="submitting()" (closed)="closed.emit()">
+  <p class="rl-muted">
+    Crea la cuenta con una contraseña temporal. Si el correo ya tiene cuenta, solo la agregamos a tu
+    organización.
+  </p>
+
+  <form id="create-member-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="rl-fields">
+      <rl-field
+        label="Nombre"
+        for="member-name"
+        layout="stack"
+        [required]="true"
+        [error]="fieldError('name')"
+      >
+        <input
+          rlControl
+          id="member-name"
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('name') ? 'member-name-error' : null"
+        />
+      </rl-field>
+
+      <rl-field
+        label="Correo"
+        for="member-email"
+        layout="stack"
+        [required]="true"
+        [error]="fieldError('email')"
+      >
+        <input
+          rlControl
+          id="member-email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('email') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('email') ? 'member-email-error' : null"
+        />
+      </rl-field>
+
+      <rl-field label="Rol" for="member-role" layout="stack">
+        <select rlControl id="member-role" formControlName="role">
+          @for (role of roles(); track role) {
+            <option [value]="role">{{ roleLabel(role) }}</option>
+          }
+        </select>
+      </rl-field>
+
+      <rl-field
+        label="Contraseña temporal"
+        for="member-password"
+        layout="stack"
+        [required]="true"
+        [help]="passwordHelp"
+        [error]="fieldError('password')"
+      >
+        <input
+          rlControl
+          id="member-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="fieldError('password') ? 'true' : null"
+          [attr.aria-describedby]="
+            fieldError('password')
+              ? 'member-password-help member-password-error'
+              : 'member-password-help'
+          "
+        />
+      </rl-field>
+    </div>
+
+    @if (formError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </form>
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button type="submit" form="create-member-form" rlButton="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Creando…' : 'Crear usuario' }}
+    </button>
+  </ng-container>
+</rl-dialog>

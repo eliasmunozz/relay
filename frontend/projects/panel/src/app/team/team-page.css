@@ -1,0 +1,24 @@
+/* The person's text can shrink, so long names and emails wrap inside the card */
+.person-text {
+  display: block;
+  min-width: 0;
+}
+
+.role-select {
+  min-width: 150px;
+  max-width: 100%;
+}
+
+.area-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+/* Cards: the areas sit at the end of their line, like the other values */
+@container rl-grid (max-width: 720px) {
+  .area-tags {
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,140 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--rl-line);
+  background: var(--rl-surface);
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  background: var(--rl-grid-head);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #d9d2cb;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--rl-fast),
+    background-color var(--rl-fast);
+}
+
+.tab:hover {
+  background: rgb(255 255 255 / 0.05);
+  color: #ffffff;
+}
+
+.tab[aria-selected='true'] {
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
+}
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--rl-brand);
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.tab rl-count {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+
+.tab rl-count[data-tone='danger'] {
+  background: var(--rl-brand);
+}
+
+.filter {
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rl-line);
+  background: var(--rl-panel);
+}
+
+.filter .rl-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rl-info-line);
+  background: var(--rl-info-bg);
+  font-size: 13px;
+}
+
+@media (min-width: 901px) {
+  .notice {
+    display: none;
+  }
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 32px 20px;
+  color: var(--rl-muted);
+  text-align: center;
+}
+
+.panel rl-empty-state {
+  margin: 16px;
+}
+
+@media (max-width: 1280px) {
+  .tab {
+    gap: 3px;
+    height: 42px;
+    padding: 0 3px;
+    font-size: 10.5px;
+    letter-spacing: 0.01em;
+  }
+}
+
+@media (max-width: 640px) {
+  .filter {
+    padding: 8px 12px;
+  }
+}

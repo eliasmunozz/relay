@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+/* The stripe tells how long the visitor has waited: green under 5 minutes, amber under 15, red after */
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 13px 14px 13px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--rl-line-soft);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms;
+}
+
+.item::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+}
+
+.item[data-urgency='ok']::before {
+  background: var(--rl-urgency-ok);
+}
+
+.item[data-urgency='warn']::before {
+  background: var(--rl-urgency-warn);
+}
+
+.item[data-urgency='late']::before {
+  background: var(--rl-urgency-late);
+}
+
+.item:hover {
+  background: var(--rl-grid-hover);
+}
+
+.item[aria-current='true'] {
+  background: var(--rl-action-soft);
+  box-shadow: inset 0 0 0 1px var(--rl-action);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+rl-avatar {
+  grid-row: span 3;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time {
+  color: var(--rl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview {
+  grid-column: 2 / 4;
+  overflow: hidden;
+  color: var(--rl-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.is-unread .preview {
+  color: var(--rl-ink);
+  font-weight: 500;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / 4;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-urgency='ok'] .wait {
+  color: var(--rl-success);
+}
+
+[data-urgency='warn'] .wait {
+  color: var(--rl-warning);
+}
+
+[data-urgency='late'] .wait {
+  color: var(--rl-danger);
+}
+
+.unread {
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .item {
+    gap: 3px 10px;
+    padding: 11px 14px 11px 16px;
+  }
+}

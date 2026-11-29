@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andes Outdoor — Tienda online</title>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      src: url(inter.woff2) format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --ao-green: #1f3d2f;
+      --ao-green-2: #2f5542;
+      --ao-green-ink: #2c4537;
+      --ao-accent: #c8682c;
+      --ao-accent-dark: #a4501f;
+      --ao-bg: #f7f4ec;
+      --ao-paper: #fbfaf6;
+      --ao-sand: #efe9dc;
+      --ao-ink: #1d2420;
+      --ao-muted: #5d6b63;
+      --ao-line: #e2dccf;
+      --ao-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --ao-max: 1280px;
+    }
+
+    html {
+      background: var(--ao-bg);
+    }
+
+    body {
+      margin: 0;
+      background: var(--ao-bg);
+      color: var(--ao-ink);
+      font-family: var(--ao-font);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Everything below is scoped to .ao-page so nothing leaks into the injected widget. */
+    .ao-page,
+    .ao-page *,
+    .ao-page *::before,
+    .ao-page *::after {
+      box-sizing: border-box;
+    }
+
+    .ao-page a:focus-visible {
+      outline: 2px solid var(--ao-accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .ao-page p,
+    .ao-page h1,
+    .ao-page h2,
+    .ao-page h3 {
+      margin: 0;
+    }
+
+    /* Top bar */
+    .ao-topbar {
+      background: var(--ao-green);
+      color: #e6eee8;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      text-align: center;
+      padding: 9px 16px;
+    }
+
+    .ao-topbar__sep {
+      opacity: 0.45;
+      margin: 0 10px;
+    }
+
+    /* Header */
+    .ao-header {
+      background: var(--ao-paper);
+      border-bottom: 1px solid var(--ao-line);
+    }
+
+    .ao-header__inner {
+      max-width: var(--ao-max);
+      margin: 0 auto;
+      height: 78px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .ao-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ao-green);
+      text-decoration: none;
+      flex: none;
+    }
+
+    .ao-brand__mark {
+      width: 36px;
+      height: 36px;
+      flex: none;
+    }
+
+    .ao-brand__name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .ao-nav {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      min-width: 0;
+    }
+
+    .ao-nav__link {
+      position: relative;
+      color: var(--ao-ink);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 6px 0;
+      white-space: nowrap;
+    }
+
+    .ao-nav__link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--ao-accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+
+    .ao-nav__link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .ao-nav__link--sale {
+      color: var(--ao-accent-dark);
+      font-weight: 600;
+    }
+
+    .ao-icons {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ao-icon-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: var(--ao-green);
+      text-decoration: none;
+    }
+
+    .ao-icon-btn:hover {
+      background: var(--ao-sand);
+    }
+
+    .ao-icon-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .ao-badge {
+      position: absolute;
+      top: 3px;
+      right: 1px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--ao-accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    /* Hero */
+    .ao-hero {
+      position: relative;
+      min-height: 420px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #dfe8e1 0%, #f4ead9 100%);
+    }
+
+    .ao-hero__scene {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ao-hero__content {
+      position: relative;
+      max-width: var(--ao-max);
+      margin: 0 auto;
+      padding: 80px 24px 40px;
+    }
+
+    .ao-hero__eyebrow {
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ao-accent-dark);
+    }
+
+    .ao-hero__title {
+      max-width: 680px;
+      font-size: 60px;
+      line-height: 1.04;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ao-green);
+    }
+
+    .ao-hero__lead {
+      margin-top: 18px;
+      margin-bottom: 28px;
+      max-width: 520px;
+      font-size: 20px;
+      color: var(--ao-green-ink);
+    }
+
+    .ao-hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .ao-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      padding: 0 28px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ao-btn--primary {
+      background: var(--ao-green);
+      color: var(--ao-bg);
+      border: 1.5px solid var(--ao-green);
+    }
+
+    .ao-btn--primary:hover {
+      background: var(--ao-green-2);
+      border-color: var(--ao-green-2);
+    }
+
+    .ao-btn--ghost {
+      background: transparent;
+      color: var(--ao-green);
+      border: 1.5px solid var(--ao-green);
+    }
+
+    .ao-btn--ghost:hover {
+      background: var(--ao-green);
+      color: var(--ao-bg);
+    }
+
+    /* Sections */
+    .ao-section {
+      max-width: var(--ao-max);
+      margin: 0 auto;
+      padding: 40px 24px 16px;
+    }
+
+    .ao-section__head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .ao-section__title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ao-green);
+    }
+
+    .ao-section__sub {
+      margin-top: 6px;
+      font-size: 16px;
+      color: var(--ao-muted);
+    }
+
+    .ao-link {
+      flex: none;
+      color: var(--ao-green);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1.5px solid var(--ao-accent);
+      padding-bottom: 2px;
+    }
+
+    /* Product grid */
+    .ao-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .ao-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--ao-paper);
+      border: 1px solid var(--ao-line);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ao-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -18px rgba(31, 61, 47, 0.45);
+    }
+
+    .ao-card__media {
+      position: relative;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ao-card__media svg {
+      width: 170px;
+      height: 145px;
+      max-width: 80%;
+    }
+
+    .ao-card__media--jacket { background: #dce8e0; }
+    .ao-card__media--tent { background: #f2e6d8; }
+    .ao-card__media--bag { background: #ece4d6; }
+    .ao-card__media--pack { background: #e3eae2; }
+    .ao-card__media--shoe { background: #f1e9da; }
+
+    .ao-tag {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ao-green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .ao-tag--accent {
+      background: var(--ao-accent-dark);
+    }
+
+    .ao-card__body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 16px 14px;
+    }
+
+    .ao-card__name {
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ao-ink);
+    }
+
+    .ao-card__attr {
+      min-height: 36px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ao-muted);
+    }
+
+    .ao-card__price {
+      margin-top: auto;
+      padding-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ao-green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Benefits */
+    .ao-benefits {
+      margin-top: 52px;
+      background: var(--ao-sand);
+      border-top: 1px solid var(--ao-line);
+      border-bottom: 1px solid var(--ao-line);
+    }
+
+    .ao-benefits__inner {
+      max-width: var(--ao-max);
+      margin: 0 auto;
+      padding: 30px 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .ao-benefit {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ao-benefit__icon {
+      flex: none;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--ao-green);
+      color: var(--ao-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ao-benefit__icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .ao-benefit__title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ao-green);
+    }
+
+    .ao-benefit__text {
+      margin-top: 2px;
+      font-size: 14px;
+      color: var(--ao-muted);
+    }
+
+    /* Footer */
+    .ao-footer {
+      background: var(--ao-green);
+      color: #d5e0d8;
+      padding: 48px 24px 28px;
+    }
+
+    .ao-footer__inner {
+      max-width: var(--ao-max);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+      gap: 32px;
+    }
+
+    .ao-footer .ao-brand {
+      color: var(--ao-bg);
+    }
+
+    .ao-footer__about {
+      margin-top: 14px;
+      max-width: 300px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #aebfb3;
+    }
+
+    .ao-footer__title {
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .ao-footer__list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+    }
+
+    .ao-footer__list a {
+      color: #d5e0d8;
+      text-decoration: none;
+    }
+
+    .ao-footer__list a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .ao-footer__bottom {
+      max-width: var(--ao-max);
+      margin: 40px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: #aebfb3;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .ao-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .ao-nav {
+        gap: 18px;
+      }
+
+      .ao-nav__link {
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .ao-header__inner {
+        height: auto;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        padding-bottom: 8px;
+        gap: 10px 20px;
+      }
+
+      .ao-nav {
+        order: 3;
+        width: 100%;
+        flex: none;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+
+      .ao-hero__title {
+        font-size: 44px;
+      }
+
+      .ao-benefits__inner {
+        grid-template-columns: 1fr;
+      }
+
+      .ao-footer__inner {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .ao-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .ao-hero__content {
+        padding: 56px 16px 40px;
+      }
+
+      .ao-hero__title {
+        font-size: 38px;
+      }
+
+      .ao-hero__lead {
+        font-size: 17px;
+      }
+
+      .ao-section {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .ao-section__title {
+        font-size: 26px;
+      }
+
+      .ao-section__head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .ao-benefits__inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .ao-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .ao-footer__bottom {
+        flex-direction: column;
+      }
+    }
+
+    /* Hero spacing */
+    .ao-page .ao-hero__content { padding-top: 64px; }
+    .ao-page .ao-hero__title { font-size: 56px; margin: 0; }
+    .ao-page .ao-hero__lead { margin: 18px 0 28px; max-width: 640px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="ao-page">
+
+    <!-- Barra superior -->
+    <div class="ao-topbar">
+      Envío gratis sobre $49.990<span class="ao-topbar__sep">·</span>Cambios gratis hasta 30 días
+    </div>
+
+    <!-- Encabezado -->
+    <header class="ao-header">
+      <div class="ao-header__inner">
+        <a class="ao-brand" href="#" aria-label="Andes Outdoor, inicio">
+          <svg class="ao-brand__mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <rect width="36" height="36" rx="10" fill="#1f3d2f"/>
+            <path d="M5 27 L15 12 L20 19 L23.5 14.5 L31 27 Z" fill="#f7f4ec"/>
+            <circle cx="26" cy="10" r="3" fill="#c8682c"/>
+          </svg>
+          <span class="ao-brand__name">Andes Outdoor</span>
+        </a>
+
+        <nav class="ao-nav" aria-label="Principal">
+          <a class="ao-nav__link" href="#">Hombre</a>
+          <a class="ao-nav__link" href="#">Mujer</a>
+          <a class="ao-nav__link" href="#">Carpas</a>
+          <a class="ao-nav__link" href="#">Sacos de dormir</a>
+          <a class="ao-nav__link" href="#">Mochilas</a>
+          <a class="ao-nav__link" href="#">Calzado</a>
+          <a class="ao-nav__link ao-nav__link--sale" href="#">Outlet</a>
+        </nav>
+
+        <div class="ao-icons">
+          <a class="ao-icon-btn" href="#" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5"/>
+            </svg>
+          </a>
+          <a class="ao-icon-btn" href="#" aria-label="Mi cuenta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>
+            </svg>
+          </a>
+          <a class="ao-icon-btn" href="#" aria-label="Carrito, 2 productos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 8H6.2"/>
+              <circle cx="9.5" cy="20" r="1.4"/>
+              <circle cx="17" cy="20" r="1.4"/>
+            </svg>
+            <span class="ao-badge">2</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="ao-hero" aria-label="Nueva temporada">
+      <svg class="ao-hero__scene" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="ao-sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f0b48a" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#f0b48a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Sol -->
+        <circle cx="1180" cy="130" r="200" fill="url(#ao-sun-glow)"/>
+        <circle cx="1180" cy="130" r="62" fill="#c8682c"/>
+        <!-- Cordillera lejana con nieve -->
+        <path d="M0 370 L140 345 L280 330 L400 285 L520 150 L640 215 L760 160 L880 230 L980 175 L1100 235 L1200 190 L1330 240 L1450 180 L1600 235 L1600 420 L0 420 Z" fill="#b7c9bc"/>
+        <path d="M520 150 L508 164 L514 161 L520 168 L526 162 L539 162 Z" fill="#fbfaf6"/>
+        <path d="M980 175 L968 183 L974 180 L980 187 L986 181 L993 184 Z" fill="#fbfaf6"/>
+        <path d="M1450 180 L1439 186 L1444 184 L1450 191 L1456 185 L1464 188 Z" fill="#fbfaf6"/>
+        <!-- Cordillera media -->
+        <path d="M0 405 L160 382 L300 394 L430 366 L560 384 L680 334 L800 372 L940 320 L1080 362 L1200 330 L1340 372 L1470 338 L1600 360 L1600 420 L0 420 Z" fill="#6f8f7b"/>
+        <!-- Cordillera cercana -->
+        <path d="M0 412 L200 398 L380 412 L560 392 L720 410 L900 384 L1060 408 L1240 380 L1420 402 L1600 388 L1600 420 L0 420 Z" fill="#2f5542"/>
+        <!-- Pinos -->
+        <path d="M1290 350 L1304 384 L1276 384 Z" fill="#173025"/>
+        <path d="M1338 360 L1350 390 L1326 390 Z" fill="#173025"/>
+        <path d="M1500 370 L1512 398 L1488 398 Z" fill="#173025"/>
+        <!-- Primer plano -->
+        <path d="M0 416 L240 406 L520 418 L820 404 L1100 416 L1380 402 L1600 412 L1600 420 L0 420 Z" fill="#1f3d2f"/>
+      </svg>
+
+      <div class="ao-hero__content">
+        <p class="ao-hero__eyebrow">Nueva temporada 2026</p>
+        <h1 class="ao-hero__title">Equípate para tu próxima cumbre</h1>
+        <p class="ao-hero__lead">Ropa técnica, carpas y sacos probados en la cordillera.</p>
+        <div class="ao-hero__actions">
+          <a class="ao-btn ao-btn--primary" href="#">Ver novedades</a>
+          <a class="ao-btn ao-btn--ghost" href="#">Guía de tallas</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destacados -->
+    <main>
+      <section class="ao-section" aria-labelledby="ao-destacados">
+        <div class="ao-section__head">
+          <div>
+            <h2 class="ao-section__title" id="ao-destacados">Destacados</h2>
+            <p class="ao-section__sub">Lo más pedido de la temporada, probado en terreno.</p>
+          </div>
+          <a class="ao-link" href="#">Ver todo el catálogo</a>
+        </div>
+
+        <div class="ao-grid">
+          <!-- Chaqueta -->
+          <article class="ao-card">
+            <div class="ao-card__media ao-card__media--jacket">
+              <span class="ao-tag">Nuevo</span>
+              <svg viewBox="0 0 200 170" aria-hidden="true" focusable="false">
+                <path d="M72 32 L40 52 L20 116 L44 124 L58 84 L60 154 L140 154 L142 84 L156 124 L180 116 L160 52 L128 32 Q100 46 72 32 Z" fill="#1f3d2f"/>
+                <path d="M72 32 Q100 50 128 32 L122 18 Q100 8 78 18 Z" fill="#2f5542"/>
+                <rect x="66" y="104" width="26" height="14" rx="3" fill="#2f5542"/>
+                <rect x="108" y="104" width="26" height="14" rx="3" fill="#2f5542"/>
+                <path d="M24 108 L44 116 M176 108 L156 116" stroke="#c8682c" stroke-width="4" stroke-linecap="round"/>
+                <line x1="100" y1="40" x2="100" y2="154" stroke="#c8682c" stroke-width="2.5"/>
+              </svg>
+            </div>
+            <div class="ao-card__body">
+              <h3 class="ao-card__name">Chaqueta Torres Pro</h3>
+              <p class="ao-card__attr">Impermeable 20.000 mm · Tallas S a XXL</p>
+              <p class="ao-card__price">$129.990</p>
+            </div>
+          </article>
+
+          <!-- Carpa -->
+          <article class="ao-card">
+            <div class="ao-card__media ao-card__media--tent">
+              <svg viewBox="0 0 200 170" aria-hidden="true" focusable="false">
+                <rect x="0" y="146" width="200" height="6" rx="3" fill="#1f3d2f" opacity="0.25"/>
+                <path d="M14 146 Q30 62 100 34 Q170 62 186 146 Z" fill="#2f5542"/>
+                <path d="M100 34 Q126 70 130 146 L100 146 Z" fill="#1f3d2f" opacity="0.35"/>
+                <path d="M40 128 Q100 66 160 128" stroke="#c8682c" stroke-width="3" fill="none"/>
+                <line x1="100" y1="22" x2="100" y2="34" stroke="#1f3d2f" stroke-width="3" stroke-linecap="round"/>
+                <path d="M84 146 V96 Q92 84 100 84 Q108 84 116 96 V146 Z" fill="#f7f4ec"/>
+              </svg>
+            </div>
+            <div class="ao-card__body">
+              <h3 class="ao-card__name">Carpa Altiplano 3P</h3>
+              <p class="ao-card__attr">3 personas · 2,9 kg · Doble techo</p>
+              <p class="ao-card__price">$189.990</p>
+            </div>
+          </article>
+
+          <!-- Saco de dormir -->
+          <article class="ao-card">
+            <div class="ao-card__media ao-card__media--bag">
+              <svg viewBox="0 0 200 170" aria-hidden="true" focusable="false">
+                <path d="M72 30 Q100 16 128 30 L140 66 Q150 104 136 136 Q122 152 100 152 Q78 152 64 136 Q50 104 60 66 Z" fill="#c8682c"/>
+                <path d="M70 84 H130 M68 110 H132" stroke="#b65a24" stroke-width="2"/>
+                <ellipse cx="100" cy="40" rx="19" ry="13" fill="#7a3b17"/>
+                <path d="M100 52 V150" stroke="#7a3b17" stroke-width="2.5"/>
+                <circle cx="168" cy="132" r="18" fill="#1f3d2f"/>
+                <path d="M158 132 H178" stroke="#2f5542" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="ao-card__body">
+              <h3 class="ao-card__name">Saco de dormir Volcán -5°</h3>
+              <p class="ao-card__attr">Confort 0 °C · Largo regular y L</p>
+              <p class="ao-card__price">$74.990</p>
+            </div>
+          </article>
+
+          <!-- Mochila -->
+          <article class="ao-card">
+            <div class="ao-card__media ao-card__media--pack">
+              <span class="ao-tag ao-tag--accent">Más vendido</span>
+              <svg viewBox="0 0 200 170" aria-hidden="true" focusable="false">
+                <path d="M88 34 Q100 16 112 34" fill="none" stroke="#1f3d2f" stroke-width="6" stroke-linecap="round"/>
+                <rect x="58" y="30" width="84" height="122" rx="28" fill="#1f3d2f"/>
+                <path d="M52 124 Q44 140 56 150 M148 124 Q156 140 144 150" stroke="#2f5542" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M58 70 Q100 52 142 70 V96 Q100 82 58 96 Z" fill="#2f5542"/>
+                <rect x="74" y="106" width="52" height="34" rx="9" fill="#2f5542"/>
+                <rect x="94" y="78" width="12" height="16" rx="3" fill="#c8682c"/>
+              </svg>
+            </div>
+            <div class="ao-card__body">
+              <h3 class="ao-card__name">Mochila Cumbre 40L</h3>
+              <p class="ao-card__attr">Espaldar ajustable · Cubre mochila</p>
+              <p class="ao-card__price">$69.990</p>
+            </div>
+          </article>
+
+          <!-- Zapatillas -->
+          <article class="ao-card">
+            <div class="ao-card__media ao-card__media--shoe">
+              <svg viewBox="0 0 200 170" aria-hidden="true" focusable="false">
+                <path d="M20 118 L20 74 Q22 60 40 62 L66 80 Q80 88 98 78 Q124 62 146 72 Q172 84 180 110 L182 118 Z" fill="#2f5542"/>
+                <path d="M44 96 Q96 80 150 100" stroke="#c8682c" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M86 78 l10 8 M100 74 l10 8 M114 72 l10 8" stroke="#f7f4ec" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M14 120 H186 V134 Q186 144 176 144 H24 Q14 144 14 134 Z" fill="#1f3d2f"/>
+                <path d="M16 120 H184" stroke="#c8682c" stroke-width="3"/>
+              </svg>
+            </div>
+            <div class="ao-card__body">
+              <h3 class="ao-card__name">Zapatillas Sendero GTX</h3>
+              <p class="ao-card__attr">Membrana impermeable · 36 a 46</p>
+              <p class="ao-card__price">$99.990</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Beneficios -->
+      <section class="ao-benefits" aria-label="Beneficios de compra">
+        <div class="ao-benefits__inner">
+          <div class="ao-benefit">
+            <span class="ao-benefit__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 7h11v9H3z"/>
+                <path d="M14 10h4l3 3v3h-7"/>
+                <circle cx="7" cy="17.5" r="1.8"/>
+                <circle cx="17" cy="17.5" r="1.8"/>
+              </svg>
+            </span>
+            <div>
+              <p class="ao-benefit__title">Despacho a todo Chile (1 a 5 días hábiles)</p>
+              <p class="ao-benefit__text">Seguimiento en línea en cada envío</p>
+            </div>
+          </div>
+
+          <div class="ao-benefit">
+            <span class="ao-benefit__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 10l2-6h14l2 6"/>
+                <path d="M4 10v10h16V10"/>
+                <path d="M9 20v-5h6v5"/>
+              </svg>
+            </span>
+            <div>
+              <p class="ao-benefit__title">Retiro en tienda Providencia</p>
+              <p class="ao-benefit__text">Sin costo de despacho para retirar</p>
+            </div>
+          </div>
+
+          <div class="ao-benefit">
+            <span class="ao-benefit__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+                <path d="M2.5 10h19"/>
+                <path d="M6 15h4"/>
+              </svg>
+            </span>
+            <div>
+              <p class="ao-benefit__title">6 cuotas sin interés</p>
+              <p class="ao-benefit__text">En tarjetas de crédito participantes</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="ao-footer">
+      <div class="ao-footer__inner">
+        <div>
+          <a class="ao-brand" href="#" aria-label="Andes Outdoor, inicio">
+            <svg class="ao-brand__mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+              <rect width="36" height="36" rx="10" fill="#f7f4ec"/>
+              <path d="M5 27 L15 12 L20 19 L23.5 14.5 L31 27 Z" fill="#1f3d2f"/>
+              <circle cx="26" cy="10" r="3" fill="#c8682c"/>
+            </svg>
+            <span class="ao-brand__name">Andes Outdoor</span>
+          </a>
+          <p class="ao-footer__about">Equipo técnico para montaña, trekking y viajes por Chile desde Providencia, Santiago.</p>
+        </div>
+
+        <div>
+          <h2 class="ao-footer__title">Tienda</h2>
+          <ul class="ao-footer__list">
+            <li><a href="#">Hombre</a></li>
+            <li><a href="#">Mujer</a></li>
+            <li><a href="#">Carpas</a></li>
+            <li><a href="#">Calzado</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="ao-footer__title">Ayuda</h2>
+          <ul class="ao-footer__list">
+            <li><a href="#">Guía de tallas</a></li>
+            <li><a href="#">Cambios y devoluciones</a></li>
+            <li><a href="#">Envíos y seguimiento</a></li>
+            <li><a href="#">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="ao-footer__title">Contacto</h2>
+          <ul class="ao-footer__list">
+            <li>Av. Providencia 2124, Providencia</li>
+            <li>Lunes a sábado, 10:00 a 20:00</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ao-footer__bottom">
+        <span>© 2026 Andes Outdoor · Todos los derechos reservados</span>
+        <span>Hecho para la montaña chilena</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+  // Same as pasting the chat snippet; the key may be overridden with ?k= (dev only)
+  const params = new URLSearchParams(location.search);
+  const key = params.get('k') || 'pk_demo_andes_outdoor_online';
+  const widget = params.get('w') || 'http://widget.localhost:8090';
+  const s = document.createElement('script');
+  s.src = widget + '/widget.js';
+  s.async = true;
+  s.dataset.channel = key;
+  document.body.appendChild(s);
+</script>
+</body>
+</html>

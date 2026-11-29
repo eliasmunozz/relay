@@ -1,0 +1,109 @@
+<rl-page title="Categorías de análisis">
+  <ng-container rlPageActions>
+    @if (!loading() && !loadFailed()) {
+      <button type="button" rlButton="primary" (click)="addCategory()">
+        <svg lucidePlus aria-hidden="true"></svg><span class="rl-btn-label">Nueva categoría</span>
+      </button>
+    }
+  </ng-container>
+  <rl-settings-nav rlPageNav />
+
+  <p class="intro rl-muted">
+    La IA clasifica cada conversación cerrada en una de estas categorías para armar los reportes.
+    Usa nombres cortos y una descripción que ayude a distinguirlas.
+  </p>
+
+  <div class="messages" aria-live="polite">
+    @if (notice(); as message) {
+      <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+    }
+    @if (actionError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando categorías…</p>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      {{ loadError }}
+      <button type="button" rlAlertAction rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else {
+    @if (aiOff()) {
+      <rl-alert class="ai-notice" tone="info">
+        La IA no está activa para tu organización: puedes preparar las categorías, pero las
+        conversaciones no se analizarán hasta que se active.
+      </rl-alert>
+    }
+
+    <div class="rl-grid-scroll">
+      <table rlGrid cards>
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (category of categories(); track category.id) {
+            <tr animate.enter="rl-rise-in" animate.leave="rl-fade-out">
+              <td class="rl-card-title" data-label="Categoría">
+                <b>{{ category.name }}</b>
+                <span class="description rl-sub rl-break">
+                  {{ category.description || 'Sin descripción' }}
+                </span>
+              </td>
+              <td class="rl-card-actions rl-right" data-label="Acciones">
+                <div class="rl-row-actions">
+                  <button
+                    type="button"
+                    rlButton="ghost"
+                    rlSize="sm"
+                    [attr.aria-label]="'Editar ' + category.name"
+                    (click)="editCategory(category)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    rlButton="ghost"
+                    rlSize="sm"
+                    [attr.aria-label]="'Eliminar ' + category.name"
+                    (click)="askDelete(category)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2" class="rl-grid-empty">Todavía no hay categorías.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</rl-page>
+
+@if (dialog(); as request) {
+  <rl-category-dialog
+    [category]="request.category"
+    (saved)="onSaved(request, $event)"
+    (closed)="dialog.set(null)"
+  />
+}
+
+@if (deleteTarget(); as category) {
+  <rl-confirm-dialog
+    [title]="'Eliminar categoría'"
+    [message]="deleteMessage(category)"
+    confirmLabel="Eliminar"
+    [danger]="true"
+    [busy]="deleteBusy()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="deleteTarget.set(null)"
+  />
+}

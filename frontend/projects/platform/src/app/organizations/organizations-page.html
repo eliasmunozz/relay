@@ -1,0 +1,125 @@
+<rl-page title="Clientes">
+  <span rlPageMeta>
+    Las organizaciones que usan Relay. Una organización suspendida no puede entrar al panel y su
+    widget deja de cargar.
+  </span>
+  <a rlPageActions rlButton="primary" routerLink="/organizaciones/nueva">
+    <svg lucidePlus aria-hidden="true"></svg><span class="rl-btn-label">Nueva organización</span>
+  </a>
+
+  @if (actionError(); as message) {
+    <rl-alert tone="danger">{{ message }}</rl-alert>
+  }
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando organizaciones…</p>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      No pudimos cargar las organizaciones.
+      <button rlAlertAction type="button" rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else if (organizations().length === 0) {
+    <rl-empty-state
+      title="Aún no hay organizaciones."
+      text="Crea la primera con el botón Nueva organización."
+    />
+  } @else {
+    <div class="rl-grid-tools">
+      <label class="rl-search">
+        <svg lucideSearch aria-hidden="true"></svg>
+        <span class="rl-sr-only">Buscar</span>
+        <input
+          rlControl
+          type="search"
+          placeholder="Buscar por nombre o identificador"
+          [value]="query()"
+          (input)="onSearch($event)"
+        />
+      </label>
+      <span class="rl-spacer"></span>
+      <span class="rl-grid-summary"
+        ><b>{{ visibleOrganizations().length }}</b> organizaciones</span
+      >
+    </div>
+
+    <div class="rl-grid-scroll">
+      <table rlGrid cards>
+        <thead>
+          <tr>
+            <th scope="col">Organización</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Creada</th>
+            <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (organization of visibleOrganizations(); track organization.id) {
+            <tr>
+              <td class="rl-card-title" data-label="Organización">
+                <a [routerLink]="['/organizaciones', organization.id]"
+                  ><b>{{ organization.name }}</b></a
+                >
+                <span class="rl-sub rl-mono">{{ organization.slug }}</span>
+              </td>
+              <td data-label="Estado">
+                @if (isActive(organization)) {
+                  <rl-badge tone="success">Activa</rl-badge>
+                } @else {
+                  <rl-badge tone="danger">Suspendida</rl-badge>
+                }
+              </td>
+              <td data-label="Creada">{{ organization.createdAt | date: 'd MMM y, HH:mm' }}</td>
+              <td class="rl-card-actions rl-right" data-label="Acciones">
+                <button
+                  type="button"
+                  rlButton="link"
+                  rlSize="sm"
+                  [rlMenuTrigger]="actions"
+                  rlMenuAlign="end"
+                  [disabled]="busyId() !== null"
+                  [attr.aria-label]="'Acciones de ' + organization.name"
+                >
+                  Acciones <svg lucideChevronDown [size]="16" aria-hidden="true"></svg>
+                </button>
+                <ng-template #actions>
+                  <div rlMenu>
+                    <a rlMenuItem [routerLink]="['/organizaciones', organization.id]"
+                      >Ver detalle</a
+                    >
+                    <div class="rl-menu-sep"></div>
+                    <button
+                      type="button"
+                      rlMenuItem
+                      [rlMenuItemDanger]="isActive(organization)"
+                      (rlMenuItemTriggered)="askStatusChange(organization)"
+                    >
+                      {{ isActive(organization) ? 'Suspender' : 'Reactivar' }}
+                    </button>
+                  </div>
+                </ng-template>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="rl-grid-empty">
+                No hay organizaciones que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</rl-page>
+
+@if (statusTarget(); as organization) {
+  <rl-confirm-dialog
+    [title]="(isActive(organization) ? '¿Suspender ' : '¿Reactivar ') + organization.name + '?'"
+    [message]="isActive(organization) ? suspendMessage : reactivateMessage"
+    [confirmLabel]="isActive(organization) ? 'Suspender' : 'Reactivar'"
+    [danger]="isActive(organization)"
+    [busy]="busyId() === organization.id"
+    (confirmed)="confirmStatusChange(organization)"
+    (cancelled)="statusTarget.set(null)"
+  />
+}

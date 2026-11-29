@@ -1,0 +1,158 @@
+<form id="organization-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <rl-fold title="Organización">
+    <div class="rl-fields">
+      <rl-field
+        label="Nombre"
+        [for]="fieldId('name')"
+        [required]="true"
+        [error]="fieldError('name')"
+      >
+        <input
+          rlControl
+          [id]="fieldId('name')"
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="describedBy('name')"
+        />
+      </rl-field>
+
+      <rl-field
+        label="Identificador"
+        [for]="fieldId('slug')"
+        [required]="true"
+        help="Solo minúsculas, números y guiones."
+        [error]="fieldError('slug')"
+      >
+        <input
+          rlControl
+          class="rl-mono"
+          [id]="fieldId('slug')"
+          type="text"
+          formControlName="slug"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-invalid]="fieldError('slug') ? 'true' : null"
+          [attr.aria-describedby]="describedBy('slug')"
+        />
+      </rl-field>
+    </div>
+  </rl-fold>
+
+  <rl-fold title="Propietario" sub="La primera persona con acceso">
+    <div class="rl-fields" formGroupName="owner">
+      <rl-field
+        label="Nombre"
+        [for]="fieldId('owner.name')"
+        [required]="true"
+        [error]="fieldError('owner.name')"
+      >
+        <input
+          rlControl
+          [id]="fieldId('owner.name')"
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('owner.name') ? 'true' : null"
+          [attr.aria-describedby]="describedBy('owner.name')"
+        />
+      </rl-field>
+
+      <rl-field
+        label="Correo"
+        [for]="fieldId('owner.email')"
+        [required]="true"
+        [error]="fieldError('owner.email')"
+      >
+        <input
+          rlControl
+          [id]="fieldId('owner.email')"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-invalid]="fieldError('owner.email') ? 'true' : null"
+          [attr.aria-describedby]="describedBy('owner.email')"
+        />
+      </rl-field>
+
+      <rl-field
+        label="Acceso"
+        for="org-owner-access-invite"
+        help="Con la invitación, la persona elige su contraseña. Vence en 7 días."
+      >
+        <div class="rl-choices">
+          <label class="rl-check">
+            <input
+              id="org-owner-access-invite"
+              type="radio"
+              name="owner-access"
+              [checked]="access() === 'invite'"
+              (change)="chooseAccess('invite')"
+            />
+            Enviar una invitación por correo
+          </label>
+          <label class="rl-check">
+            <input
+              id="org-owner-access-password"
+              type="radio"
+              name="owner-access"
+              [checked]="access() === 'password'"
+              (change)="chooseAccess('password')"
+            />
+            Asignar una contraseña temporal
+          </label>
+        </div>
+      </rl-field>
+
+      @if (access() === 'password') {
+        <rl-field
+          label="Contraseña temporal"
+          [for]="fieldId('owner.password')"
+          [required]="true"
+          help="Entre 10 y 64 caracteres. Deberá cambiarla al entrar por primera vez."
+          [error]="fieldError('owner.password')"
+        >
+          <input
+            rlControl
+            [id]="fieldId('owner.password')"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            [attr.aria-invalid]="fieldError('owner.password') ? 'true' : null"
+            [attr.aria-describedby]="describedBy('owner.password')"
+          />
+        </rl-field>
+      }
+    </div>
+  </rl-fold>
+
+  @if (formError(); as message) {
+    <rl-alert tone="danger">{{ message }}</rl-alert>
+  }
+
+  <div class="rl-row">
+    <button type="submit" rlButton="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Creando…' : 'Crear organización' }}
+    </button>
+  </div>
+</form>
+
+@if (result(); as created) {
+  <rl-alert tone="success">
+    <b>Organización creada.</b>
+    @if (created.invitationLink; as link) {
+      <rl-invitation-link inputId="org-owner-invitation" [link]="link" />
+      <span class="rl-small">Envíale este enlace al propietario; vence en 7 días.</span>
+    }
+    @if (created.ownerExistingUser) {
+      <span class="rl-small">
+        Esa persona ya tenía cuenta en Relay: quedó como propietaria con su contraseña actual.
+      </span>
+    }
+    <button rlAlertAction type="button" rlButton rlSize="sm" (click)="dismissResult()">
+      Cerrar
+    </button>
+  </rl-alert>
+}

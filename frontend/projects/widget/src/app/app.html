@@ -1,0 +1,46 @@
+@if (store.channel() || bridge.embedded) {
+  <header class="header">
+    @if (store.channel(); as channel) {
+      <span class="header__mark" aria-hidden="true">{{ initialOf(channel.name) }}</span>
+      <div class="header__text">
+        <h1 class="header__title">{{ channel.name }}</h1>
+        @if (store.channelStatus(); as status) {
+          <p class="header__status" [attr.data-tone]="status.tone">
+            <span class="dot" aria-hidden="true"></span>{{ status.label }}
+          </p>
+        }
+      </div>
+    }
+    @if (bridge.embedded) {
+      <button type="button" class="minimize" aria-label="Minimizar chat" (click)="bridge.close()">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+    }
+  </header>
+}
+@switch (store.phase()) {
+  @case ('loading') {
+    <p class="state" role="status"><span class="spinner" aria-hidden="true"></span>Cargando…</p>
+  }
+  @case ('unavailable') {
+    <p class="state" role="status">{{ store.unavailableMessage() }}</p>
+  }
+  @case ('start') {
+    <rl-start-screen />
+  }
+  @case ('chat') {
+    <rl-chat-view />
+  }
+}

@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sub-title {
+  margin: 0;
+  color: var(--rl-title);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* The add form sits under the list, separated from it */
+.holiday-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rl-line-soft);
+}

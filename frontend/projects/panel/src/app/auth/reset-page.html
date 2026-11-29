@@ -1,0 +1,56 @@
+<rl-auth-layout>
+  @if (expired()) {
+    <h1 class="rl-auth-title">Este enlace no sirve</h1>
+    <rl-alert tone="danger">{{ expiredMessage }}</rl-alert>
+    <div class="rl-auth-form">
+      <a rlButton="primary" rlBlock routerLink="/recuperar">Pedir un enlace nuevo</a>
+    </div>
+  } @else {
+    <h1 class="rl-auth-title">Crea una contraseña nueva</h1>
+    <p class="rl-auth-lead">La usarás desde ahora para ingresar a Relay.</p>
+
+    <form class="rl-auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <rl-field
+        label="Contraseña nueva"
+        for="reset-password"
+        layout="stack"
+        [error]="newPasswordError()"
+      >
+        <input
+          id="reset-password"
+          rlControl
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          [attr.aria-invalid]="newPasswordError() ? 'true' : null"
+          [attr.aria-describedby]="
+            newPasswordError() ? 'reset-password-error' : 'reset-password-hint'
+          "
+        />
+        <rl-password-meter hintId="reset-password-hint" [value]="form.controls.newPassword.value" />
+      </rl-field>
+
+      <rl-field label="Repítela" for="reset-confirm" layout="stack" [error]="confirmationError()">
+        <input
+          id="reset-confirm"
+          rlControl
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          [attr.aria-invalid]="confirmationError() ? 'true' : null"
+          [attr.aria-describedby]="confirmationError() ? 'reset-confirm-error' : null"
+        />
+      </rl-field>
+
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+
+      <button type="submit" rlButton="primary" rlBlock [disabled]="submitting()">
+        {{ submitting() ? 'Guardando…' : 'Guardar contraseña' }}
+      </button>
+    </form>
+
+    <p class="rl-auth-foot"><a routerLink="/ingresar">Volver a ingresar</a></p>
+  }
+</rl-auth-layout>

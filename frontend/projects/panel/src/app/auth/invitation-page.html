@@ -1,0 +1,112 @@
+<rl-auth-layout>
+  @switch (stage()) {
+    @case ('loading') {
+      <p class="rl-muted">Cargando invitación…</p>
+    }
+    @case ('expired') {
+      <h1 class="rl-auth-title">Esta invitación no sirve</h1>
+      <rl-alert tone="danger"
+        >{{ expiredMessage }} Pide a quien te invitó un enlace nuevo.</rl-alert
+      >
+    }
+    @case ('failed') {
+      <h1 class="rl-auth-title">No pudimos abrir la invitación</h1>
+      <rl-alert tone="danger">{{ failure() }}</rl-alert>
+    }
+    @case ('ready') {
+      @if (invitation(); as data) {
+        <h1 class="rl-auth-title">Te invitaron a {{ data.organizationName }}</h1>
+        <p class="rl-auth-lead">
+          Entrarás como {{ roleLabel(data.role) }} con el correo
+          <b class="rl-break">{{ data.email }}</b
+          >.
+        </p>
+        @if (data.existingUser) {
+          <rl-alert tone="info"
+            >Ya tienes una cuenta en Relay. Escribe tu contraseña actual para unirte.</rl-alert
+          >
+        }
+
+        <form class="rl-auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          @if (!data.existingUser) {
+            @let name = form.controls['name'];
+            <rl-field
+              label="Nombre"
+              for="invite-name"
+              layout="stack"
+              [error]="
+                name.touched && name.invalid ? 'Escribe tu nombre.' : (serverErrors().name ?? null)
+              "
+            >
+              <input
+                id="invite-name"
+                rlControl
+                type="text"
+                formControlName="name"
+                autocomplete="name"
+                [attr.aria-invalid]="name.touched && name.invalid ? 'true' : null"
+                [attr.aria-describedby]="name.touched && name.invalid ? 'invite-name-error' : null"
+              />
+            </rl-field>
+          }
+
+          <rl-field
+            [label]="data.existingUser ? 'Tu contraseña actual' : 'Contraseña'"
+            for="invite-password"
+            layout="stack"
+            [error]="newPasswordError()"
+          >
+            <input
+              id="invite-password"
+              rlControl
+              type="password"
+              formControlName="newPassword"
+              [attr.autocomplete]="data.existingUser ? 'current-password' : 'new-password'"
+              [attr.aria-invalid]="newPasswordError() ? 'true' : null"
+              [attr.aria-describedby]="
+                newPasswordError()
+                  ? 'invite-password-error'
+                  : data.existingUser
+                    ? null
+                    : 'invite-password-hint'
+              "
+            />
+            @if (!data.existingUser) {
+              <rl-password-meter
+                hintId="invite-password-hint"
+                [value]="form.controls['newPassword'].value"
+              />
+            }
+          </rl-field>
+
+          @if (!data.existingUser) {
+            <rl-field
+              label="Repítela"
+              for="invite-confirm"
+              layout="stack"
+              [error]="confirmationError()"
+            >
+              <input
+                id="invite-confirm"
+                rlControl
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                [attr.aria-invalid]="confirmationError() ? 'true' : null"
+                [attr.aria-describedby]="confirmationError() ? 'invite-confirm-error' : null"
+              />
+            </rl-field>
+          }
+
+          @if (formError(); as message) {
+            <rl-alert tone="danger">{{ message }}</rl-alert>
+          }
+
+          <button type="submit" rlButton="primary" rlBlock [disabled]="submitting()">
+            {{ submitting() ? 'Uniéndote…' : 'Unirme a la organización' }}
+          </button>
+        </form>
+      }
+    }
+  }
+</rl-auth-layout>

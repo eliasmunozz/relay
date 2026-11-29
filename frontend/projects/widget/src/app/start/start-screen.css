@@ -1,0 +1,224 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.start {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+  background: var(--rl-surface);
+}
+
+/* The store speaks first, as in the chat */
+.welcome {
+  align-self: flex-start;
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--rl-radius-bubble);
+  border-bottom-left-radius: 6px;
+  background: var(--rl-surface-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--rl-radius-sm);
+  background: var(--rl-surface-muted);
+  font-size: 0.875rem;
+  color: var(--rl-text-secondary);
+}
+
+.notice--error {
+  background: var(--rl-danger-bg);
+  color: var(--rl-danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > label,
+.field legend {
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--rl-text);
+}
+
+.field legend {
+  margin-bottom: 6px;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--rl-text-muted);
+}
+
+.field input[type='text'],
+.field input[type='email'],
+.field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--rl-border-strong);
+  border-radius: var(--rl-radius-sm);
+  background: var(--rl-surface);
+  box-shadow: var(--rl-shadow-sm);
+  transition:
+    border-color 120ms var(--rl-ease),
+    box-shadow 120ms var(--rl-ease);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--rl-text-muted);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--rl-accent);
+  box-shadow: 0 0 0 3px rgb(24 24 27 / 0.12);
+}
+
+.field textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--rl-danger);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--rl-danger);
+}
+
+/* Areas as rows to pick: the native radio stays for the keyboard and screen readers */
+.choices {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--rl-border-strong);
+  border-radius: var(--rl-radius-sm);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background-color 120ms var(--rl-ease);
+}
+
+.choice + .choice {
+  border-top: 1px solid var(--rl-border);
+}
+
+.choice:hover {
+  background: var(--rl-surface-sunken);
+}
+
+.choice:has(input:checked) {
+  background: var(--rl-surface-muted);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--rl-focus);
+  outline-offset: -2px;
+}
+
+.choice input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--rl-accent);
+}
+
+.choice input:focus-visible {
+  outline: none;
+}
+
+.choice__name {
+  font-weight: 500;
+}
+
+.area-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  color: var(--rl-text-secondary);
+  white-space: nowrap;
+}
+
+.area-status--single {
+  margin: 0;
+  font-size: 0.875rem;
+  white-space: normal;
+}
+
+.area-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rl-idle);
+}
+
+[data-status='AVAILABLE'] > .area-status__dot {
+  background: var(--rl-success);
+}
+
+[data-status='NO_AGENTS'] > .area-status__dot {
+  background: var(--rl-warning);
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: auto;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--rl-radius-sm);
+  background: var(--rl-accent);
+  color: var(--rl-accent-text);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms var(--rl-ease);
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--rl-accent-hover);
+}
+
+.submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

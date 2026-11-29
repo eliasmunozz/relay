@@ -1,0 +1,165 @@
+@if (store.channel(); as channel) {
+  <form class="start" novalidate (submit)="submit($event)">
+    @if (channel.welcomeMessage) {
+      <p class="welcome">{{ channel.welcomeMessage }}</p>
+    }
+
+    @if (channel.teams.length === 0) {
+      <p class="notice" role="status">Este chat no está disponible por ahora.</p>
+    } @else {
+      @if (store.startNotice(); as notice) {
+        <p class="notice notice--error" role="alert">{{ notice }}</p>
+      }
+
+      @if (store.soleArea(); as area) {
+        <p class="area-status area-status--single" [attr.data-status]="area.status">
+          <span class="area-status__dot" aria-hidden="true"></span>
+          {{ area.name }} · {{ area.statusLabel }}
+        </p>
+        @if (store.areaNotice(); as notice) {
+          <p class="notice" role="status">{{ notice }}</p>
+        }
+      }
+
+      @if (channel.teams.length > 1) {
+        <fieldset class="field">
+          <legend>¿En qué área te ayudamos?</legend>
+          <div class="choices">
+            @for (area of store.areas(); track area.id) {
+              <label class="choice">
+                <input
+                  type="radio"
+                  name="team"
+                  [value]="area.id"
+                  [checked]="store.selectedTeamId() === area.id"
+                  [attr.aria-invalid]="store.startErrors().teamId ? 'true' : null"
+                  (change)="selectTeam(area.id)"
+                />
+                <span class="choice__name">{{ area.name }}</span>
+                <span class="area-status" [attr.data-status]="area.status">
+                  <span class="area-status__dot" aria-hidden="true"></span>
+                  {{ area.statusLabel }}
+                </span>
+              </label>
+            }
+          </div>
+          @if (store.startErrors().teamId; as message) {
+            <p class="field-error">{{ message }}</p>
+          }
+          @if (store.areaNotice(); as notice) {
+            <p class="notice" role="status">{{ notice }}</p>
+          }
+        </fieldset>
+      }
+
+      @if (channel.nameField !== 'HIDDEN') {
+        <div class="field">
+          <label for="w-name">
+            Nombre
+            @if (channel.nameField === 'OPTIONAL') {
+              <span class="optional">(opcional)</span>
+            }
+          </label>
+          <input
+            id="w-name"
+            type="text"
+            autocomplete="name"
+            [required]="channel.nameField === 'REQUIRED'"
+            [value]="form().name"
+            [attr.aria-invalid]="store.startErrors().name ? 'true' : null"
+            [attr.aria-describedby]="store.startErrors().name ? 'w-name-error' : null"
+            (input)="update('name', $event)"
+          />
+          @if (store.startErrors().name; as message) {
+            <p class="field-error" id="w-name-error">{{ message }}</p>
+          }
+        </div>
+      }
+
+      @if (channel.emailField !== 'HIDDEN') {
+        <div class="field">
+          <label for="w-email">
+            Correo
+            @if (channel.emailField === 'OPTIONAL') {
+              <span class="optional">(opcional)</span>
+            }
+          </label>
+          <input
+            id="w-email"
+            type="email"
+            autocomplete="email"
+            [required]="channel.emailField === 'REQUIRED'"
+            [value]="form().email"
+            [attr.aria-invalid]="store.startErrors().email ? 'true' : null"
+            [attr.aria-describedby]="store.startErrors().email ? 'w-email-error' : null"
+            (input)="update('email', $event)"
+          />
+          @if (store.startErrors().email; as message) {
+            <p class="field-error" id="w-email-error">{{ message }}</p>
+          }
+        </div>
+      }
+
+      @if (channel.rutField !== 'HIDDEN') {
+        <div class="field">
+          <label for="w-rut">
+            RUT
+            @if (channel.rutField === 'OPTIONAL') {
+              <span class="optional">(opcional)</span>
+            }
+          </label>
+          <input
+            id="w-rut"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="11.111.111-1"
+            [required]="channel.rutField === 'REQUIRED'"
+            [value]="form().rut"
+            [attr.aria-invalid]="store.startErrors().rut ? 'true' : null"
+            [attr.aria-describedby]="store.startErrors().rut ? 'w-rut-error' : null"
+            (input)="update('rut', $event)"
+          />
+          @if (store.startErrors().rut; as message) {
+            <p class="field-error" id="w-rut-error">{{ message }}</p>
+          }
+        </div>
+      }
+
+      <div class="field">
+        <label for="w-message">Tu mensaje</label>
+        <textarea
+          id="w-message"
+          rows="3"
+          required
+          [attr.maxlength]="maxLength"
+          [value]="form().message"
+          [attr.aria-invalid]="store.startErrors().message ? 'true' : null"
+          [attr.aria-describedby]="store.startErrors().message ? 'w-message-error' : null"
+          (input)="update('message', $event)"
+        ></textarea>
+        @if (store.startErrors().message; as message) {
+          <p class="field-error" id="w-message-error">{{ message }}</p>
+        }
+      </div>
+
+      <button type="submit" class="submit" [disabled]="store.starting()">
+        {{ store.starting() ? 'Enviando…' : 'Enviar' }}
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      </button>
+    }
+  </form>
+}

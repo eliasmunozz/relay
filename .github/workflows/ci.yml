@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: admin
+          POSTGRES_DB: relay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U admin -d relay"
+          --health-interval 2s
+          --health-retries 15
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: "5432"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      # Same roles as the demo environment: the app connects as "app" (no superuser, RLS applies). The test databases
+      # (one per test JVM) are created by the tests themselves (cl.relay.support.TestDatabases).
+      - name: Create database roles
+        env:
+          PGPASSWORD: admin
+        run: |
+          psql -h localhost -U admin -d relay -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE app LOGIN PASSWORD 'app' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+          SQL
+
+      # The parallel test JVMs need more than the default 100 connections. Service containers take no command, so the
+      # setting is applied with ALTER SYSTEM and a restart.
+      - name: Raise max_connections
+        env:
+          PGPASSWORD: admin
+        run: |
+          psql -h localhost -U admin -d relay -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET max_connections = 200"
+          docker restart ${{ job.services.postgres.id }}
+          until pg_isready -h localhost -U admin -d relay; do sleep 1; done
+
+      # Backend tests and module boundaries, without building the Angular apps
+      - name: Verify
+        run: ./mvnw -B -DskipFrontend verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same Node and pnpm as the Maven build (backend/pom.xml)
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.22.0"
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12.14.0
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test

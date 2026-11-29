@@ -1,0 +1,45 @@
+/* Notices sit above the content, with room before the first section */
+.messages:has(> *) {
+  margin-bottom: 24px;
+}
+
+/* Offered areas: the checked ones are tinted, the order buttons sit at the right */
+.areas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--rl-line);
+  transition: background-color var(--rl-medium) var(--rl-ease);
+}
+
+.area.is-offered {
+  border-color: var(--rl-action);
+  background: var(--rl-action-soft);
+}
+
+.area-check {
+  font-weight: 500;
+}
+
+/* Welcome message counter, under the textarea */
+.counter {
+  display: block;
+  margin-top: 4px;
+  color: var(--rl-muted);
+  text-align: right;
+}
+
+.counter-over {
+  color: var(--rl-danger);
+}

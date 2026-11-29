@@ -1,0 +1,77 @@
+<div class="tabs" role="tablist" aria-label="Vistas de la bandeja">
+  @for (tab of tabs; track tab.id; let i = $index) {
+    <button
+      #tabButton
+      type="button"
+      role="tab"
+      class="tab"
+      [id]="'tab-' + tab.id"
+      [attr.aria-selected]="store.tab() === tab.id"
+      aria-controls="inbox-panel"
+      [attr.tabindex]="store.tab() === tab.id ? 0 : -1"
+      (click)="store.selectTab(tab.id)"
+      (keydown)="onTabKeydown($event, i)"
+    >
+      <span>{{ tab.label }}</span>
+      <rl-count [tone]="countTone[tab.id]" [value]="store.tabCounts()[tab.id]" />
+    </button>
+  }
+</div>
+
+<div class="filter">
+  <label class="rl-search">
+    <svg lucideSearch aria-hidden="true"></svg>
+    <span class="rl-sr-only">Buscar conversaciones</span>
+    <input
+      rlControl
+      rlSize="sm"
+      type="search"
+      placeholder="Buscar por nombre o mensaje"
+      [value]="store.query()"
+      (input)="onSearch($event)"
+    />
+  </label>
+</div>
+
+<!-- On one pane the conversation view is hidden once nothing is open, so its notice shows here -->
+@if (store.notice(); as notice) {
+  <p class="notice" role="status">{{ notice }}</p>
+}
+
+<div class="panel" id="inbox-panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + store.tab()">
+  @switch (store.status()) {
+    @case ('loading') {
+      <p class="empty">Cargando conversaciones…</p>
+    }
+    @case ('error') {
+      <div class="empty">
+        <p>No pudimos cargar las conversaciones.</p>
+        <button type="button" rlButton rlSize="sm" (click)="store.retry()">Reintentar</button>
+      </div>
+    }
+    @case ('ready') {
+      @let items = store.visibleConversations();
+      @if (items.length > 0) {
+        <ul class="items">
+          @for (conversation of items; track conversation.id) {
+            <li>
+              <rl-conversation-list-item
+                [conversation]="conversation"
+                [selected]="conversation.id === store.selectedConversationId()"
+                (picked)="store.selectConversation($event)"
+              />
+            </li>
+          }
+        </ul>
+      } @else if (store.conversations().length === 0) {
+        <rl-empty-state
+          size="sm"
+          title="Todavía no hay conversaciones"
+          text="Cuando un visitante escriba desde tu tienda, aparecerá aquí."
+        />
+      } @else {
+        <p class="empty">No hay conversaciones en esta vista.</p>
+      }
+    }
+  }
+</div>

@@ -1,0 +1,66 @@
+:host {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: var(--rl-grid-head);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+:host([data-size='sm']) {
+  width: 28px;
+  height: 28px;
+  font-size: 10.5px;
+}
+
+:host([data-size='lg']) {
+  width: 52px;
+  height: 52px;
+  font-size: 16px;
+}
+
+:host([data-tone='peach']) {
+  background: var(--rl-action-soft);
+  color: var(--rl-action);
+}
+
+:host([data-tone='green']) {
+  background: var(--rl-success-bg);
+  color: var(--rl-success);
+}
+
+:host([data-tone='blue']) {
+  background: var(--rl-info-bg);
+  color: var(--rl-info);
+}
+
+:host([data-tone='warning']) {
+  background: var(--rl-warning-bg);
+  color: var(--rl-warning);
+}
+
+:host([data-presence])::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--rl-surface);
+  border-radius: 50%;
+  background: var(--rl-faint);
+}
+
+:host([data-presence='online'])::after {
+  background: var(--rl-online);
+}
+
+:host([data-presence='away'])::after {
+  background: var(--rl-away);
+}

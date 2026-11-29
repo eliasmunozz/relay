@@ -1,0 +1,219 @@
+<rl-page title="Componentes">
+  <span rlPageMeta
+    ><b>Solo en desarrollo.</b> Las piezas de &#64;relay/shared, como en el prototipo.</span
+  >
+  <ng-container rlPageActions>
+    <button type="button" rlButton (click)="toast()">
+      <svg lucidePencil aria-hidden="true"></svg><span class="rl-btn-label">Aviso</span>
+    </button>
+    <button type="button" rlButton="primary" (click)="dialogOpen.set(true)">
+      <svg lucidePlus aria-hidden="true"></svg><span class="rl-btn-label">Diálogo</span>
+    </button>
+  </ng-container>
+
+  <rl-section title="Botones">
+    <div class="rl-row">
+      <button type="button" rlButton="primary">Primario</button>
+      <button type="button" rlButton>Secundario</button>
+      <button type="button" rlButton="ghost">Fantasma</button>
+      <button type="button" rlButton="danger">Peligro</button>
+      <button type="button" rlButton="link">Enlace</button>
+      <button type="button" rlButton="primary" disabled>Deshabilitado</button>
+    </div>
+    <div class="rl-row">
+      <button type="button" rlButton="primary" rlSize="sm">Pequeño</button>
+      <button type="button" rlButton rlSize="sm">
+        <svg lucideUserPlus aria-hidden="true"></svg>Con ícono
+      </button>
+      <button type="button" rlButton rlIconOnly aria-label="Editar">
+        <svg lucidePencil aria-hidden="true"></svg>
+      </button>
+      <button type="button" rlButton [rlMenuTrigger]="menu">Menú</button>
+      <ng-template #menu>
+        <div rlMenu>
+          <div class="rl-menu-head"><b>Daniela Rojas</b><span>Propietaria</span></div>
+          <button type="button" rlMenuItem>Editar</button>
+          <button type="button" rlMenuItem>Reenviar invitación</button>
+          <div class="rl-menu-sep"></div>
+          <button
+            type="button"
+            rlMenuItem
+            rlMenuItemDanger
+            (rlMenuItemTriggered)="confirmOpen.set(true)"
+          >
+            Desactivar
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </rl-section>
+
+  <rl-section title="Insignias, etiquetas y contadores">
+    <div class="rl-row">
+      <rl-badge tone="success">Disponible</rl-badge>
+      <rl-badge tone="warning">Sin tomar</rl-badge>
+      <rl-badge tone="danger">Suspendida</rl-badge>
+      <rl-badge tone="info">Tuya</rl-badge>
+      <rl-badge>Cerrada</rl-badge>
+      <rl-badge tone="accent" plain>Nuevo</rl-badge>
+    </div>
+    <div class="rl-row">
+      <rl-tag tone="peach">Ventas</rl-tag>
+      <rl-tag tone="green">Postventa</rl-tag>
+      <rl-tag tone="blue">Mayorista</rl-tag>
+      <rl-tag>Tienda principal</rl-tag>
+      <rl-count [value]="4" />
+      <rl-count [value]="2" tone="danger" />
+      <rl-count [value]="1" tone="info" />
+      <rl-count [value]="9" tone="accent" />
+      <rl-avatar initials="DR" presence="online" />
+      <rl-avatar initials="FM" tone="peach" presence="away" />
+      <rl-avatar initials="AR" size="sm" />
+    </div>
+  </rl-section>
+
+  <rl-section title="Avisos">
+    <div style="display: grid; gap: 12px">
+      <rl-alert><b>Postventa quedó sin ejecutivos.</b> Las conversaciones esperan.</rl-alert>
+      <rl-alert tone="danger">No pudimos guardar. Inténtalo de nuevo.</rl-alert>
+      <rl-alert tone="info">Los cambios se aplican desde la próxima conversación.</rl-alert>
+      <rl-alert tone="success">
+        Guardamos el horario.
+        <button rlAlertAction type="button" rlButton rlSize="sm">Deshacer</button>
+      </rl-alert>
+    </div>
+  </rl-section>
+
+  <rl-section title="Formulario">
+    <rl-fold title="Datos" sub="Lo que ve el visitante">
+      <div class="rl-fields">
+        <rl-field label="Nombre" for="c-name" required help="Aparece en el chat.">
+          <input id="c-name" rlControl value="Casa Nativa" aria-describedby="c-name-help" />
+        </rl-field>
+        <rl-field label="Correo" for="c-email" error="Escribe un correo válido.">
+          <input id="c-email" rlControl aria-invalid="true" aria-describedby="c-email-error" />
+        </rl-field>
+        <rl-field label="Zona horaria" for="c-zone">
+          <select id="c-zone" rlControl>
+            <option>América/Santiago</option>
+          </select>
+        </rl-field>
+        <rl-field label="Bienvenida" for="c-text">
+          <textarea id="c-text" rlControl>Hola, ¿en qué te ayudamos?</textarea>
+        </rl-field>
+        <rl-field label="Activo" for="c-on">
+          <label class="rl-check"
+            ><input id="c-on" type="checkbox" rlSwitch checked /> Recibe conversaciones</label
+          >
+        </rl-field>
+      </div>
+    </rl-fold>
+    <rl-fold title="Plegado" [open]="false">
+      <p>Contenido oculto.</p>
+    </rl-fold>
+  </rl-section>
+
+  <rl-section title="Grilla" sub="3 personas">
+    <div class="rl-grid-tools">
+      <label class="rl-search">
+        <svg lucideSearch aria-hidden="true"></svg>
+        <span class="rl-sr-only">Buscar</span>
+        <input rlControl type="search" placeholder="Buscar por nombre o correo" />
+      </label>
+      <span class="rl-spacer"></span>
+      <span class="rl-grid-summary"><b>3</b> personas</span>
+    </div>
+    <div class="rl-grid-scroll">
+      <table rlGrid cards>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th><span class="rl-sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (
+            row of [
+              ['Daniela Rojas', 'Propietaria', 'ACTIVE'],
+              ['Josefa Muñoz', 'Admin', 'ACTIVE'],
+              ['Tomás Vera', 'Ejecutivo', 'DISABLED'],
+            ];
+            track row[0]
+          ) {
+            <tr>
+              <td class="rl-card-title" data-label="Nombre">
+                <span class="rl-person"
+                  ><rl-avatar [initials]="row[0].slice(0, 2)" size="sm" /><b>{{ row[0] }}</b></span
+                >
+              </td>
+              <td data-label="Rol">{{ row[1] }}</td>
+              <td data-label="Estado">
+                <rl-badge [tone]="row[2] === 'ACTIVE' ? 'success' : 'neutral'">{{
+                  row[2] === 'ACTIVE' ? 'Activo' : 'Desactivado'
+                }}</rl-badge>
+              </td>
+              <td class="rl-card-actions rl-right">
+                <button type="button" rlButton rlSize="sm">Editar</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </rl-section>
+
+  <rl-section title="Gráficos" sub="Barras, columnas y sentimiento, sin librería">
+    <div class="rl-panels">
+      <rl-section title="Motivos por categoría" [level]="3">
+        <rl-bar-list [items]="barItems" [total]="98" />
+      </rl-section>
+      <rl-section title="Por área, sin total" [level]="3">
+        <rl-bar-list [items]="barItems" />
+      </rl-section>
+      <rl-section title="Sentimiento" [level]="3">
+        <rl-split-bar [segments]="sentimentSegments" />
+      </rl-section>
+      <rl-section title="Sentimiento sin datos" [level]="3">
+        <rl-split-bar [segments]="emptySegments" />
+      </rl-section>
+      <rl-section title="Conversaciones por semana" [level]="3">
+        <rl-column-chart [items]="weekItems" />
+      </rl-section>
+      <rl-section title="Muchas semanas" [level]="3">
+        <rl-column-chart [items]="manyWeekItems" valueLabel="conversaciones" />
+      </rl-section>
+    </div>
+  </rl-section>
+
+  <rl-section title="Vacío">
+    <rl-empty-state
+      title="Sin conversaciones"
+      text="Cuando un visitante escriba, aparecerá aquí."
+      [icon]="inboxIcon"
+    />
+  </rl-section>
+
+  @if (dialogOpen()) {
+    <rl-dialog title="Invitar a una persona" (closed)="dialogOpen.set(false)">
+      <rl-field label="Correo" for="d-email" layout="stack">
+        <input id="d-email" rlControl type="email" />
+      </rl-field>
+      <ng-container rlDialogFoot>
+        <button type="button" rlButton="ghost" (click)="dialogOpen.set(false)">Cancelar</button>
+        <button type="button" rlButton="primary" (click)="dialogOpen.set(false)">Invitar</button>
+      </ng-container>
+    </rl-dialog>
+  }
+  @if (confirmOpen()) {
+    <rl-confirm-dialog
+      title="¿Desactivar a Tomás?"
+      message="Deja de recibir conversaciones y no puede entrar al panel."
+      confirmLabel="Desactivar"
+      danger
+      (confirmed)="confirmOpen.set(false)"
+      (cancelled)="confirmOpen.set(false)"
+    />
+  }
+</rl-page>

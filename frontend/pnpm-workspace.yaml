@@ -1,0 +1,12 @@
+# Supply chain hardening (pnpm 12)
+# Versions published less than 7 days ago are not installed: a compromised release is usually caught before that.
+minimumReleaseAge: 10080
+# Fail instead of installing a version with weaker provenance than earlier ones
+trustPolicy: no-downgrade
+# Only the packages listed here may run install scripts (pnpm 12 replaced onlyBuiltDependencies with allowBuilds)
+allowBuilds:
+  # Denied: all four ship prebuilt binaries as optional dependencies, their scripts only rebuild or verify them
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

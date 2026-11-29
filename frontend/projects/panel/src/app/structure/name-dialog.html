@@ -1,0 +1,38 @@
+<rl-dialog [title]="title()" [busy]="submitting()" (closed)="closed.emit()">
+  <form id="name-dialog-form" class="rl-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="rl-fields">
+      <rl-field
+        layout="stack"
+        [label]="label()"
+        for="name-dialog-input"
+        [required]="true"
+        [error]="nameError()"
+      >
+        <input
+          id="name-dialog-input"
+          rlControl
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="nameError() ? 'true' : null"
+          [attr.aria-describedby]="nameError() ? 'name-dialog-input-error' : null"
+        />
+      </rl-field>
+    </div>
+
+    <div aria-live="polite">
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+  </form>
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button type="submit" form="name-dialog-form" rlButton="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando…' : actionLabel() }}
+    </button>
+  </ng-container>
+</rl-dialog>

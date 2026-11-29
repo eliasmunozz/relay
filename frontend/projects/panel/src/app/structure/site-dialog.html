@@ -1,0 +1,56 @@
+<rl-dialog [title]="title()" [busy]="submitting()" (closed)="closed.emit()">
+  <form id="site-dialog-form" class="rl-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="rl-fields">
+      <rl-field
+        layout="stack"
+        label="Nombre"
+        for="site-name"
+        [required]="true"
+        [error]="fieldError('name')"
+      >
+        <input
+          id="site-name"
+          rlControl
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('name') ? 'site-name-error' : null"
+        />
+      </rl-field>
+
+      <rl-field
+        layout="stack"
+        label="Dirección (opcional)"
+        for="site-url"
+        [error]="fieldError('url')"
+      >
+        <input
+          id="site-url"
+          rlControl
+          type="url"
+          formControlName="url"
+          autocomplete="off"
+          placeholder="https://tienda.cl"
+          [attr.aria-invalid]="fieldError('url') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('url') ? 'site-url-error' : null"
+        />
+      </rl-field>
+    </div>
+
+    <div aria-live="polite">
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+  </form>
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button type="submit" form="site-dialog-form" rlButton="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </ng-container>
+</rl-dialog>

@@ -1,0 +1,62 @@
+<rl-dialog [title]="title()" [busy]="submitting()" (closed)="closed.emit()">
+  @switch (loadStatus()) {
+    @case ('loading') {
+      <p class="rl-muted">Cargando personas…</p>
+    }
+    @case ('error') {
+      <rl-alert tone="danger">
+        {{ loadError }}
+        <button rlAlertAction type="button" rlButton rlSize="sm" (click)="load()">Reintentar</button>
+      </rl-alert>
+    }
+    @default {
+      @if (assignees().length === 0) {
+        <p class="rl-muted">No hay nadie más que atienda esta área en este sitio.</p>
+      } @else {
+        <fieldset class="rl-choices" [disabled]="submitting()">
+          <legend class="rl-muted" style="margin-bottom: 10px">
+            Solo aparecen quienes atienden esta área en este sitio.
+          </legend>
+          <div class="rl-pick-list">
+            @for (assignee of assignees(); track assignee.memberId) {
+              <label class="rl-pick-row">
+                <input
+                  type="radio"
+                  name="assignee"
+                  [value]="assignee.memberId"
+                  [checked]="selected() === assignee.memberId"
+                  (change)="choose(assignee.memberId)"
+                />
+                <rl-avatar [initials]="initialsOf(assignee.name)" size="sm" />
+                <span class="rl-grow"
+                  ><b>{{ assignee.name }}</b
+                  ><span class="rl-muted rl-small">{{ roleLabel(assignee.role) }}</span></span
+                >
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+    }
+  }
+
+  <div aria-live="polite">
+    @if (formError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </div>
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      rlButton="primary"
+      [disabled]="submitting() || selected() === null"
+      (click)="submit()"
+    >
+      {{ submitting() ? 'Espera…' : 'Asignar' }}
+    </button>
+  </ng-container>
+</rl-dialog>

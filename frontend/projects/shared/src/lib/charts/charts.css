@@ -1,0 +1,286 @@
+/*
+ * Charts: plain HTML and CSS. Colors come from the --rl-chart-* tokens; text wears the ink tokens, never a series color.
+ */
+
+:host {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ bar list */
+
+.rl-bar-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-bar-row {
+  display: grid;
+  /* Fixed number columns, so every row's bar starts and ends at the same place */
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 6ch 5ch;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+}
+
+.rl-bar-row:hover {
+  background: var(--rl-grid-hover);
+}
+
+.rl-bar-label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--rl-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rl-bar-track {
+  display: block;
+  height: 8px;
+  min-width: 0;
+  background: var(--rl-chart-track);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Anchored at the baseline on the left: only the data end is rounded */
+.rl-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--rl-chart-bar);
+  border-radius: 0 4px 4px 0;
+}
+
+.rl-bar-value {
+  color: var(--rl-ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.rl-bar-share {
+  color: var(--rl-muted);
+  text-align: right;
+}
+
+/* Narrow: the label gets its own line above the bar */
+.rl-bar-list {
+  container-type: inline-size;
+}
+
+@container (max-width: 420px) {
+  .rl-bar-row {
+    grid-template-columns: minmax(0, 1fr) 6ch 5ch;
+    row-gap: 4px;
+  }
+
+  .rl-bar-label {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------ column chart */
+
+.rl-column-chart {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+
+/* Tick numbers, on the left of the plot */
+.rl-column-axis {
+  position: relative;
+  height: 160px;
+}
+
+.rl-column-tick {
+  position: absolute;
+  right: 0;
+  color: var(--rl-faint);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateY(50%);
+}
+
+.rl-column-plot {
+  position: relative;
+  height: 160px;
+}
+
+.rl-column-gridline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--rl-chart-grid);
+}
+
+.rl-column-baseline {
+  border-top-color: var(--rl-line);
+}
+
+.rl-column-bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-rows: 100%;
+  column-gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rl-column-cell {
+  position: relative;
+  min-width: 0;
+}
+
+/* The whole column is the target: bigger than the mark */
+.rl-column-hit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 2px;
+}
+
+.rl-column-bar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  max-width: 28px;
+  background: var(--rl-chart-bar);
+  border-radius: 4px 4px 0 0;
+  transform: translateX(-50%);
+}
+
+.rl-column-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 1;
+  padding: 4px 8px;
+  background: var(--rl-flyout);
+  color: var(--rl-flyout-text);
+  font-size: 12px;
+  white-space: nowrap;
+  border-radius: 2px;
+  box-shadow: var(--rl-shadow-pop);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--rl-fast) var(--rl-ease),
+    visibility var(--rl-fast) var(--rl-ease);
+}
+
+/* Tooltips at the edges open inwards, so they stay on the chart */
+.rl-column-cell:first-child .rl-column-tip {
+  left: 0;
+  transform: none;
+}
+
+.rl-column-cell:last-child .rl-column-tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.rl-column-hit:hover .rl-column-tip,
+.rl-column-hit:focus-visible .rl-column-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.rl-column-labels {
+  display: grid;
+  column-gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--rl-muted);
+  font-size: 12px;
+  text-align: center;
+  list-style: none;
+}
+
+.rl-column-labels li {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ split bar */
+
+.rl-split-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 14px;
+}
+
+/* The gap shows the surface; only the outer ends are rounded */
+.rl-split-part {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rl-split-part:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.rl-split-part:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.rl-split-part:first-child:last-child {
+  border-radius: 4px;
+}
+
+.rl-split-part[data-tone='positive'] {
+  background: var(--rl-chart-positive);
+}
+
+.rl-split-part[data-tone='neutral'] {
+  background: var(--rl-chart-neutral);
+}
+
+.rl-split-part[data-tone='negative'] {
+  background: var(--rl-chart-negative);
+}
+
+.rl-split-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  color: var(--rl-ink);
+  list-style: none;
+}
+
+.rl-split-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rl-split-swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 2px;
+}
+
+.rl-split-swatch[data-tone='positive'] {
+  background: var(--rl-chart-positive);
+}
+
+.rl-split-swatch[data-tone='neutral'] {
+  background: var(--rl-chart-neutral);
+}
+
+.rl-split-swatch[data-tone='negative'] {
+  background: var(--rl-chart-negative);
+}

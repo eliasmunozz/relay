@@ -1,0 +1,162 @@
+<rl-shell homeLink="/bandeja">
+  <a
+    rlShellNav
+    class="rl-nav-link"
+    routerLink="/bandeja"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+  >
+    <svg lucideInbox aria-hidden="true"></svg>
+    <span>Bandeja</span>
+  </a>
+  <a
+    rlShellNav
+    class="rl-nav-link"
+    routerLink="/contactos"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+  >
+    <svg lucideContact aria-hidden="true"></svg>
+    <span>Contactos</span>
+  </a>
+  <a
+    rlShellNav
+    class="rl-nav-link"
+    routerLink="/reportes"
+    routerLinkActive
+    ariaCurrentWhenActive="page"
+  >
+    <svg lucideChartColumn aria-hidden="true"></svg>
+    <span>Reportes</span>
+  </a>
+  <a rlShellNav class="rl-nav-link" routerLink="/bot" routerLinkActive ariaCurrentWhenActive="page">
+    <svg lucideBot aria-hidden="true"></svg>
+    <span>Bot</span>
+  </a>
+  @if (managesSettings()) {
+    <rl-nav-flyout rlShellNav label="Ajustes" [icon]="settingsIcon" activePath="/ajustes">
+      <div class="rl-flyout-group">Organización</div>
+      <a
+        class="rl-flyout-link"
+        routerLink="/ajustes/equipo"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideUsers aria-hidden="true"></svg>
+        Equipo
+      </a>
+      <a
+        class="rl-flyout-link"
+        routerLink="/ajustes/estructura"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideNetwork aria-hidden="true"></svg>
+        Sitios y áreas
+      </a>
+      <a
+        class="rl-flyout-link"
+        routerLink="/ajustes/horarios"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideClock aria-hidden="true"></svg>
+        Horarios y feriados
+      </a>
+      <a
+        class="rl-flyout-link"
+        routerLink="/ajustes/asistente"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideSparkles aria-hidden="true"></svg>
+        Asistente IA
+      </a>
+      <a
+        class="rl-flyout-link"
+        routerLink="/ajustes/categorias"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+      >
+        <svg lucideTags aria-hidden="true"></svg>
+        Categorías de análisis
+      </a>
+    </rl-nav-flyout>
+  }
+  @if (devMode) {
+    <a
+      rlShellNavBottom
+      class="rl-nav-link"
+      routerLink="/componentes"
+      routerLinkActive
+      ariaCurrentWhenActive="page"
+    >
+      <svg lucideLayoutGrid aria-hidden="true"></svg>
+      <span>Componentes</span>
+    </a>
+  }
+
+  <div rlShellDrawer class="rl-drawer-foot">
+    <span>Organización</span>
+    <b>{{ organizationName() }}</b>
+    @if (canSwitchOrganization()) {
+      <a routerLink="/organizacion">Cambiar de organización</a>
+    }
+  </div>
+
+  <ng-template rlShellTools>
+    @if (canSwitchOrganization()) {
+      <a
+        class="rl-org-switch rl-hide-drawer"
+        routerLink="/organizacion"
+        [attr.aria-label]="'Organización: ' + organizationName() + '. Cambiar de organización'"
+      >
+        <span class="rl-muted">Organización:</span>
+        <b>{{ organizationName() }}</b>
+        <svg lucideChevronDown aria-hidden="true"></svg>
+      </a>
+    } @else {
+      <span class="rl-org-switch rl-hide-drawer">
+        <span class="rl-muted">Organización:</span>
+        <b>{{ organizationName() }}</b>
+      </span>
+    }
+
+    <button
+      type="button"
+      class="rl-user-btn"
+      [rlMenuTrigger]="userMenu"
+      rlMenuAlign="end"
+      [attr.aria-label]="'Cuenta de ' + userName()"
+    >
+      <rl-avatar [initials]="userInitials()" tone="peach" size="sm" />
+      <span class="rl-hide-drawer">{{ firstName() }}</span>
+      <svg lucideChevronDown aria-hidden="true"></svg>
+    </button>
+    <ng-template #userMenu>
+      <div rlMenu aria-label="Cuenta">
+        <div class="rl-menu-head">
+          <b>{{ userName() }}</b>
+          <span>{{ userEmail() }} · {{ userRole() }}</span>
+        </div>
+        <a rlMenuItem routerLink="/cambiar-contrasena">
+          <svg lucideKeyRound aria-hidden="true"></svg>
+          Cambiar contraseña
+        </a>
+        @if (canSwitchOrganization()) {
+          <a rlMenuItem routerLink="/organizacion">
+            <svg lucideStore aria-hidden="true"></svg>
+            Cambiar de organización
+          </a>
+        }
+        <div class="rl-menu-sep"></div>
+        <button type="button" rlMenuItem (rlMenuItemTriggered)="signOut()">
+          <svg lucideLogOut aria-hidden="true"></svg>
+          Salir
+        </button>
+      </div>
+    </ng-template>
+  </ng-template>
+
+  <router-outlet />
+</rl-shell>

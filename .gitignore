@@ -1,0 +1,5 @@
+backend/target/
+.idea/
+*.iml
+.DS_Store
+/.pnpm-store/

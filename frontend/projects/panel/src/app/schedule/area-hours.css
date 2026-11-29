@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/* One bordered block per area. Its width is the container for the week and the range rows. */
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--rl-line);
+  container: area / inline-size;
+  transition: border-color var(--rl-fast) var(--rl-ease);
+}
+
+.area:hover {
+  border-color: var(--rl-control-border);
+}
+
+.area-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.area-name {
+  margin: 0;
+  color: var(--rl-title);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Week strip: a dark header row with the days, the hours under each one */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rl-line);
+  list-style: none;
+  font-size: 13px;
+}
+
+.week-day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--rl-line);
+}
+
+.week-day:first-child {
+  border-left: 0;
+}
+
+.day-name,
+.day-times {
+  padding: 7px 8px;
+  overflow-wrap: anywhere;
+}
+
+.day-name {
+  background: var(--rl-grid-head);
+  color: var(--rl-nav-text-strong);
+  font-weight: 600;
+}
+
+.day-times {
+  flex: 1;
+  color: var(--rl-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-day.is-closed .day-times {
+  color: var(--rl-muted);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--rl-line);
+}
+
+.day legend {
+  padding: 0 4px;
+  color: var(--rl-title);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.range > rl-field {
+  min-width: 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Narrow areas: the week becomes a list of days, and the range fields stack */
+@container area (max-width: 640px) {
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .week-day {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--rl-line);
+  }
+
+  .week-day:first-child {
+    border-top: 0;
+  }
+
+  .day-name {
+    background: none;
+    color: var(--rl-title);
+  }
+
+  .day-times {
+    flex: 0 1 auto;
+    padding-left: 0;
+    text-align: right;
+  }
+
+  .range {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .range > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

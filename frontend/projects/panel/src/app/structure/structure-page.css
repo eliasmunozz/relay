@@ -1,0 +1,4 @@
+/* Notices sit above the content, with room before the first section */
+.messages:has(> *) {
+  margin-bottom: 24px;
+}

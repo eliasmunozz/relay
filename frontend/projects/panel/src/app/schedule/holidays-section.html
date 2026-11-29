@@ -1,0 +1,96 @@
+<rl-section title="Feriados" headingId="holidays-title">
+  <p class="rl-section-lead">En un feriado, ninguna área atiende, aunque tenga tramos.</p>
+
+  <div class="rl-grid-scroll">
+    <table rlGrid cards>
+      <thead>
+        <tr>
+          <th scope="col">Día</th>
+          <th scope="col">Nombre</th>
+          <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (holiday of sorted(); track holiday.id) {
+          <tr animate.enter="rl-rise-in">
+            <td class="rl-card-title" data-label="Día">
+              <b>{{ dayLabel(holiday.day) }}</b>
+            </td>
+            <td data-label="Nombre">{{ holiday.name }}</td>
+            <td class="rl-card-actions rl-right" data-label="Acciones">
+              <button
+                type="button"
+                rlButton="link"
+                rlSize="sm"
+                [attr.aria-label]="'Quitar el feriado ' + holiday.name"
+                (click)="askDelete(holiday)"
+              >
+                Quitar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="rl-grid-empty">Todavía no hay feriados.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (deleteError(); as message) {
+    <rl-alert tone="danger">{{ message }}</rl-alert>
+  }
+
+  <form class="holiday-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h3 class="sub-title">Agregar feriado</h3>
+    <div class="rl-fields">
+      <rl-field label="Fecha" for="holiday-day" [error]="fieldError('day')">
+        <input
+          id="holiday-day"
+          rlControl
+          type="date"
+          formControlName="day"
+          [attr.aria-invalid]="fieldError('day') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('day') ? 'holiday-day-error' : null"
+        />
+      </rl-field>
+      <rl-field label="Nombre" for="holiday-name" [error]="fieldError('name')">
+        <input
+          id="holiday-name"
+          rlControl
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          placeholder="Día de la Independencia"
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('name') ? 'holiday-name-error' : null"
+        />
+      </rl-field>
+    </div>
+
+    <div aria-live="polite">
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+
+    <div class="rl-row">
+      <button type="submit" rlButton="primary" [disabled]="saving()">
+        {{ saving() ? 'Agregando…' : 'Agregar feriado' }}
+      </button>
+    </div>
+  </form>
+</rl-section>
+
+@if (pendingDelete(); as holiday) {
+  <rl-confirm-dialog
+    [title]="'¿Eliminar ' + holiday.name + '?'"
+    message="Las áreas volverán a atender ese día según sus tramos."
+    confirmLabel="Eliminar"
+    [danger]="true"
+    [busy]="deleteBusy()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="pendingDelete.set(null)"
+  />
+}

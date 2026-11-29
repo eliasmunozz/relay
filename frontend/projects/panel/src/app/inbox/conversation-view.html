@@ -1,0 +1,202 @@
+<ng-template #backButton>
+  <button
+    type="button"
+    rlButton="ghost"
+    rlSize="sm"
+    rlIconOnly
+    class="back"
+    aria-label="Volver a la bandeja"
+    (click)="store.clearSelection()"
+  >
+    <svg lucideArrowLeft aria-hidden="true"></svg>
+  </button>
+</ng-template>
+
+@if (store.openConversation(); as conversation) {
+  @let headActions = headActionsOf(conversation);
+  <header class="head">
+    <ng-container [ngTemplateOutlet]="backButton" />
+    <rl-avatar class="rl-hide-phone" [initials]="initialsOf(conversation)" />
+    <div class="who">
+      <h2>{{ contactName(conversation) }}</h2>
+      <p>
+        {{ teamName(conversation) }} · {{ siteName(conversation) }}
+        @if (contactDetails(conversation); as details) {
+          <span class="rl-hide-phone"> · {{ details }}</span>
+        }
+      </p>
+    </div>
+    <rl-badge [tone]="statusToneOf(conversation)">{{ statusText(conversation) }}</rl-badge>
+    @if (headActions.length > 0) {
+      <div class="actions rl-hide-phone" role="group" aria-label="Acciones de la conversación">
+        @for (action of headActions; track action) {
+          <button
+            type="button"
+            [rlButton]="action === 'close' ? 'danger' : 'ghost'"
+            rlSize="sm"
+            [disabled]="store.pendingAction() !== null"
+            [attr.aria-busy]="store.pendingAction()?.kind === action"
+            (click)="perform(action, conversation)"
+          >
+            {{ actionText(action, conversation) }}
+          </button>
+        }
+      </div>
+      <span class="rl-only-phone">
+        <button
+          type="button"
+          rlButton="ghost"
+          rlSize="sm"
+          rlIconOnly
+          aria-label="Acciones de la conversación"
+          [rlMenuTrigger]="actionsMenu"
+          rlMenuAlign="end"
+          [disabled]="store.pendingAction() !== null"
+        >
+          <svg lucideEllipsis aria-hidden="true"></svg>
+        </button>
+      </span>
+      <ng-template #actionsMenu>
+        <div rlMenu aria-label="Acciones de la conversación">
+          @for (action of headActions; track action) {
+            <button
+              type="button"
+              rlMenuItem
+              [rlMenuItemDanger]="action === 'close'"
+              (rlMenuItemTriggered)="perform(action, conversation)"
+            >
+              {{ actionLabelOf(action, conversation) }}
+            </button>
+          }
+        </div>
+      </ng-template>
+    }
+  </header>
+
+  @if (conversation.status === 'AI') {
+    <rl-alert tone="info" class="ai-alert">
+      La IA está atendiendo esta conversación. Si la tomas o respondes, la IA se detiene.
+      @if (canTake(conversation)) {
+        <button
+          type="button"
+          rlAlertAction
+          rlButton
+          rlSize="sm"
+          [disabled]="store.pendingAction() !== null"
+          [attr.aria-busy]="store.pendingAction()?.kind === 'take'"
+          (click)="perform('take', conversation)"
+        >
+          {{ actionText('take', conversation) }}
+        </button>
+      }
+    </rl-alert>
+  }
+
+  @if (store.actionError(); as message) {
+    <rl-alert tone="danger" class="action-alert">{{ message }}</rl-alert>
+  }
+
+  <div class="messages" role="log" [attr.aria-label]="'Mensajes de ' + contactName(conversation)">
+    @if (store.openStatus() === 'error') {
+      <div class="empty">
+        <p>No pudimos cargar los mensajes.</p>
+        <button type="button" rlButton rlSize="sm" (click)="store.retryOpen()">Reintentar</button>
+      </div>
+    } @else if (store.openStatus() === 'loading' && rows().length === 0) {
+      <p class="empty">Cargando mensajes…</p>
+    } @else if (rows().length === 0) {
+      <p class="empty">Aún no hay mensajes.</p>
+    }
+    @for (row of rows(); track row.message.id) {
+      @if (row.day; as day) {
+        <p class="day">{{ day }}</p>
+      }
+      <rl-message-bubble [message]="row.message" />
+    }
+  </div>
+
+  @if (conversation.status === 'WAITING') {
+    <div class="waiting-bar">
+      <svg lucideHand class="rl-hide-phone" [size]="20" aria-hidden="true"></svg>
+      <p>
+        <b class="rl-hide-phone">Nadie ha tomado esta conversación.</b>
+        <span class="rl-hide-phone">
+          Espera hace {{ waiting(conversation) }} en la cola de {{ teamName(conversation) }}. Si
+          respondes, será tuya.</span
+        >
+        <span class="rl-only-phone"
+          >Espera hace <b>{{ waiting(conversation) }}</b
+          >.</span
+        >
+      </p>
+      @if (canTake(conversation)) {
+        <button
+          type="button"
+          rlButton="primary"
+          [disabled]="store.pendingAction() !== null"
+          [attr.aria-busy]="store.pendingAction()?.kind === 'take'"
+          (click)="perform('take', conversation)"
+        >
+          {{ store.pendingAction()?.kind === 'take' ? 'Espera…' : 'Tomar conversación' }}
+        </button>
+      }
+    </div>
+  }
+
+  <footer class="composer">
+    @if (store.canReply()) {
+      <rl-message-composer [conversationId]="conversation.id" />
+    } @else {
+      <div class="locked">{{ store.replyLock() }}</div>
+    }
+  </footer>
+
+  @if (isOpen(conversation, 'close')) {
+    <rl-confirm-dialog
+      title="¿Cerrar la conversación?"
+      message="Si el visitante vuelve a escribir, se abrirá de nuevo en la cola."
+      confirmLabel="Cerrar"
+      [busy]="store.pendingAction()?.kind === 'close'"
+      (confirmed)="closeConversation(conversation)"
+      (cancelled)="dialog.set(null)"
+    />
+  }
+
+  @if (isOpen(conversation, 'reassign')) {
+    <rl-reassign-dialog
+      [conversationId]="conversation.id"
+      [mode]="reassignModeOf(conversation)"
+      (closed)="dialog.set(null)"
+    />
+  }
+} @else if (store.selectedConversationId() !== null && store.openStatus() === 'error') {
+  <div class="pending">
+    <div class="pending-bar">
+      <ng-container [ngTemplateOutlet]="backButton" />
+    </div>
+    <div class="placeholder">
+      <div>
+        <p>No pudimos abrir la conversación.</p>
+        <button type="button" rlButton rlSize="sm" (click)="store.retryOpen()">Reintentar</button>
+      </div>
+    </div>
+  </div>
+} @else if (store.selectedConversationId() !== null) {
+  <div class="pending">
+    <div class="pending-bar">
+      <ng-container [ngTemplateOutlet]="backButton" />
+    </div>
+    <div class="placeholder">
+      <p>Cargando conversación…</p>
+    </div>
+  </div>
+} @else {
+  <div class="placeholder">
+    <div>
+      @if (store.notice(); as notice) {
+        <p class="closed-notice" role="status">{{ notice }}</p>
+      }
+      <p>Selecciona una conversación para verla aquí.</p>
+    </div>
+  </div>
+}

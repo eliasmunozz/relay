@@ -1,0 +1,184 @@
+/*
+ * Relay design tokens, shared by the panel and the platform admin. Palette "Cobre": the action color is Relay's brand
+ * orange darkened for AA contrast, on warm neutrals. Pages never use fixed colors, only these tokens, so another
+ * palette (or a dark mode) only redefines this block.
+ */
+@import '@fontsource-variable/inter';
+
+:root {
+  color-scheme: light;
+
+  /* Action and brand */
+  --rl-action: #b5471b; /* 5.4:1 on white */
+  --rl-action-hover: #94371a;
+  --rl-action-soft: #fbeee7;
+  --rl-on-action: #ffffff;
+  --rl-brand: #e2622a; /* blocks and large figures only */
+  --rl-link: #0b62b8;
+
+  /* Navigation: dark sidebar, flyout and grid headers */
+  --rl-nav: #26221f;
+  --rl-nav-hover: #353029;
+  --rl-nav-active: #3f3832;
+  --rl-nav-text: #b8b0a8;
+  --rl-nav-text-strong: #ffffff;
+  --rl-flyout: #353029;
+  --rl-flyout-text: #f1ece7;
+  --rl-grid-head: #3d3631;
+
+  /* Warm neutrals */
+  --rl-ink: #2b2825;
+  --rl-title: #3a332e;
+  --rl-muted: #6b6560;
+  --rl-faint: #8d8680;
+  --rl-line: #d9d4cf;
+  --rl-line-soft: #ebe7e3;
+  --rl-control-border: #b3aca5;
+  --rl-panel: #f6f4f2;
+  --rl-grid-odd: #f7f6f4;
+  --rl-grid-hover: #fff7f2;
+  --rl-btn: #e6e2de;
+  --rl-btn-hover: #dcd7d2;
+  --rl-surface: #ffffff;
+  --rl-scrim: rgb(20 16 14 / 0.45);
+
+  /* Charts: magnitude bars, columns and the sentiment split */
+  --rl-chart-bar: #b5471b; /* single-series magnitude */
+  --rl-chart-track: #ebe7e3;
+  --rl-chart-grid: #ebe7e3;
+  --rl-chart-positive: #0b62b8; /* sentiment: diverging pair + neutral gray midpoint */
+  --rl-chart-neutral: #b3aca5;
+  --rl-chart-negative: #b5471b;
+
+  /* Semantic tones, independent of the palette */
+  --rl-success: #2f7d32;
+  --rl-success-bg: #e8f3e6;
+  --rl-success-line: #9cc79a;
+  --rl-warning: #8a5a00;
+  --rl-warning-bg: #fdf3d8;
+  --rl-warning-line: #e4c26a;
+  --rl-danger: #c0262d;
+  --rl-danger-bg: #fbe9e9;
+  --rl-danger-line: #e7a2a4;
+  --rl-info: #0b62b8;
+  --rl-info-bg: #e7f0fb;
+  --rl-info-line: #9cc0e8;
+  --rl-neutral: #5a544f;
+  --rl-neutral-bg: #efecea;
+  --rl-neutral-line: #cbc5bf;
+
+  /* Queue urgency and presence dots */
+  --rl-urgency-ok: #57a85f;
+  --rl-urgency-warn: #e0a21b;
+  --rl-urgency-late: #c0262d;
+  --rl-online: #3fae4a;
+  --rl-away: #e0a21b;
+
+  /* Area and site tags */
+  --rl-tag-peach-bg: #fbeee7;
+  --rl-tag-peach-line: #efc3ad;
+  --rl-tag-peach-text: #94371a;
+  --rl-tag-green-bg: #e8f3e6;
+  --rl-tag-green-line: #b5d6b3;
+  --rl-tag-green-text: #2f6b32;
+  --rl-tag-blue-bg: #e7f0fb;
+  --rl-tag-blue-line: #b5cfee;
+  --rl-tag-blue-text: #0b55a0;
+  --rl-tag-neutral-bg: #ffffff;
+  --rl-tag-neutral-line: #d9d4cf;
+  --rl-tag-neutral-text: #2b2825;
+
+  /* Chat */
+  --rl-bubble-visitor: #ffffff;
+  --rl-bubble-bot-line: #b3aca5;
+  --rl-bubble-agent: #3d3631;
+  --rl-bubble-agent-text: #ffffff;
+
+  /* Type, shape and layout */
+  --rl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rl-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --rl-radius-sm: 2px;
+  --rl-radius-pill: 999px;
+  --rl-shadow-pop: 0 10px 30px rgb(0 0 0 / 0.14);
+  --rl-shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.28);
+  --rl-sidebar-w: 96px;
+  --rl-gutter: 32px;
+
+  /* Motion: short and soft; everything collapses to nothing with reduced motion */
+  --rl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rl-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --rl-fast: 120ms;
+  --rl-medium: 200ms;
+  --rl-slow: 280ms;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --rl-gutter: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--rl-surface);
+  color: var(--rl-ink);
+  font: 14px/1.5 var(--rl-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--rl-link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rl-action);
+  outline-offset: 2px;
+}

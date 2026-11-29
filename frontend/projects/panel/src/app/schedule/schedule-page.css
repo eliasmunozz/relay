@@ -1,0 +1,29 @@
+/* The notices stack; the gap only shows while there is one */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.messages:not(:empty) {
+  margin-bottom: 24px;
+}
+
+.company-fields {
+  max-width: 560px;
+  margin-bottom: 32px;
+}
+
+/* The zone select and its button, in a column of the form width */
+.zone-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.areas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

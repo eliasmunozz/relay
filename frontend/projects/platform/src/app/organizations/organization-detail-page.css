@@ -1,0 +1,36 @@
+/* Status messages sit above the sections; an empty list takes no room */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.messages:not(:empty) {
+  margin-bottom: 28px;
+}
+
+/* Suspend (danger zone) or reactivate: the same row, framed only when it is not a danger */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.status:not(.rl-danger-zone) {
+  padding: 16px 18px;
+  border: 1px solid var(--rl-line);
+}
+
+.status .rl-grow {
+  flex: 1;
+  min-width: 220px;
+}
+
+.status b {
+  display: block;
+}
+
+.rl-kv {
+  max-width: 620px;
+}

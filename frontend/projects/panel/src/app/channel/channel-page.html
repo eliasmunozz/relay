@@ -1,0 +1,266 @@
+<rl-page [title]="pageTitle()" backLink="/ajustes/estructura" backLabel="Sitios y áreas">
+  <ng-container rlPageMeta>
+    @if (channel(); as view) {
+      <rl-badge [tone]="view.enabled ? 'success' : 'neutral'">
+        {{ view.enabled ? 'Activo' : 'Pausado' }}
+      </rl-badge>
+    }
+  </ng-container>
+  <ng-container rlPageActions>
+    @if (channel()) {
+      <button type="submit" form="channel-form" rlButton="primary" [disabled]="saving()">
+        <svg lucideSave aria-hidden="true"></svg>
+        <span class="rl-btn-label">{{ saving() ? 'Guardando…' : 'Guardar cambios' }}</span>
+      </button>
+    }
+  </ng-container>
+  <rl-settings-nav rlPageNav />
+
+  <div class="messages" aria-live="polite">
+    @if (notice(); as message) {
+      <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+    }
+    @if (actionError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+    @if (formError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando chat web…</p>
+  } @else if (notFound()) {
+    <rl-alert tone="danger">{{ notFoundMessage }}</rl-alert>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      {{ loadError }}
+      <button type="button" rlAlertAction rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else if (channel(); as view) {
+    <form id="channel-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <rl-fold title="Configuración">
+        <div class="rl-fields">
+          <rl-field
+            label="Nombre"
+            for="channel-name"
+            [required]="true"
+            [error]="fieldError('name')"
+          >
+            <input
+              id="channel-name"
+              rlControl
+              type="text"
+              formControlName="name"
+              autocomplete="off"
+              [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+              [attr.aria-describedby]="fieldError('name') ? 'channel-name-error' : null"
+            />
+          </rl-field>
+
+          <rl-field
+            label="Mensaje de bienvenida"
+            for="channel-welcome"
+            [required]="true"
+            [error]="fieldError('welcomeMessage')"
+          >
+            <textarea
+              id="channel-welcome"
+              rlControl
+              rows="3"
+              formControlName="welcomeMessage"
+              [attr.aria-invalid]="fieldError('welcomeMessage') ? 'true' : null"
+              [attr.aria-describedby]="
+                fieldError('welcomeMessage')
+                  ? 'channel-welcome-count channel-welcome-error'
+                  : 'channel-welcome-count'
+              "
+            ></textarea>
+            <span
+              class="rl-small counter"
+              id="channel-welcome-count"
+              [class.counter-over]="welcomeLength() > welcomeMaxLength"
+            >
+              {{ welcomeLength() }}/{{ welcomeMaxLength }}
+            </span>
+          </rl-field>
+
+          <rl-field
+            label="Estado"
+            for="channel-enabled"
+            help="Mientras esté desactivado, el chat no atiende visitantes."
+          >
+            <label class="rl-check">
+              <input
+                id="channel-enabled"
+                type="checkbox"
+                rlSwitch
+                formControlName="enabled"
+                aria-describedby="channel-enabled-help"
+              />
+              Activo
+            </label>
+          </rl-field>
+        </div>
+      </rl-fold>
+
+      <rl-fold title="Datos que pide al visitante">
+        <div class="rl-fields">
+          <rl-field label="Nombre" for="channel-name-field">
+            <select id="channel-name-field" rlControl formControlName="nameField">
+              @for (mode of fieldModes; track mode) {
+                <option [value]="mode">{{ fieldModeLabels[mode] }}</option>
+              }
+            </select>
+          </rl-field>
+          <rl-field label="Correo" for="channel-email-field">
+            <select id="channel-email-field" rlControl formControlName="emailField">
+              @for (mode of fieldModes; track mode) {
+                <option [value]="mode">{{ fieldModeLabels[mode] }}</option>
+              }
+            </select>
+          </rl-field>
+          <rl-field label="RUT" for="channel-rut-field">
+            <select id="channel-rut-field" rlControl formControlName="rutField">
+              @for (mode of fieldModes; track mode) {
+                <option [value]="mode">{{ fieldModeLabels[mode] }}</option>
+              }
+            </select>
+          </rl-field>
+        </div>
+        @if (modesError(); as message) {
+          <rl-alert tone="danger">{{ message }}</rl-alert>
+        }
+      </rl-fold>
+
+      <rl-fold title="Áreas que atiende">
+        <p class="rl-muted">Si ofrece una sola área, el visitante entra directo.</p>
+
+        @if (areas().length === 0) {
+          <p class="rl-muted">
+            Esta empresa todavía no tiene áreas. Agrégalas en
+            <a routerLink="/ajustes/estructura">Estructura</a>.
+          </p>
+        } @else {
+          <ul class="areas">
+            @for (row of areas(); track row.team.id) {
+              <li class="area" [class.is-offered]="row.position >= 0">
+                <label class="rl-check area-check">
+                  <input
+                    type="checkbox"
+                    [checked]="row.position >= 0"
+                    (change)="toggleArea(row.team.id, $event)"
+                  />
+                  <span>{{ row.team.name }}</span>
+                </label>
+                @if (row.position >= 0) {
+                  <div class="rl-row-actions">
+                    <button
+                      type="button"
+                      rlButton
+                      rlSize="sm"
+                      rlIconOnly
+                      [attr.aria-label]="'Subir ' + row.team.name"
+                      [disabled]="row.position === 0"
+                      (click)="moveArea(row.team.id, -1)"
+                    >
+                      <svg lucideArrowUp [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <button
+                      type="button"
+                      rlButton
+                      rlSize="sm"
+                      rlIconOnly
+                      [attr.aria-label]="'Bajar ' + row.team.name"
+                      [disabled]="row.position === teamIds().length - 1"
+                      (click)="moveArea(row.team.id, 1)"
+                    >
+                      <svg lucideArrowDown [size]="16" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        }
+        @if (serverErrors().teamIds; as message) {
+          <rl-alert tone="danger">{{ message }}</rl-alert>
+        }
+      </rl-fold>
+
+      <rl-fold title="Dominios e instalación">
+        <div class="rl-fields">
+          <rl-field
+            label="Dominios donde se instala"
+            for="channel-origins"
+            help="Uno por línea, como https://tienda.cl"
+            [error]="fieldError('allowedOrigins')"
+          >
+            <textarea
+              id="channel-origins"
+              rlControl
+              class="rl-mono"
+              rows="3"
+              formControlName="allowedOrigins"
+              placeholder="https://tienda.cl"
+              [attr.aria-invalid]="fieldError('allowedOrigins') ? 'true' : null"
+              [attr.aria-describedby]="
+                'channel-origins-help' +
+                (fieldError('allowedOrigins') ? ' channel-origins-error' : '')
+              "
+            ></textarea>
+          </rl-field>
+        </div>
+      </rl-fold>
+
+      <rl-fold title="Código para tu tienda">
+        <p class="rl-muted">{{ installHint }}</p>
+        <pre class="rl-code" id="channel-snippet" #snippetBlock>{{ view.snippet }}</pre>
+        <div class="rl-row">
+          <button type="button" rlButton rlSize="sm" (click)="copySnippet(snippetBlock)">
+            <svg lucideCopy [size]="16" aria-hidden="true"></svg><span>Copiar</span>
+          </button>
+          <button type="button" rlButton rlSize="sm" (click)="confirmAction.set('rotate')">
+            <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg><span>Cambiar clave</span>
+          </button>
+          @if (copyMessage(); as message) {
+            <span class="rl-small rl-muted" role="status">{{ message }}</span>
+          }
+        </div>
+      </rl-fold>
+    </form>
+
+    <rl-section title="Eliminar chat web" headingId="delete-title">
+      <p class="rl-muted">El chat web dejará de funcionar en tu tienda.</p>
+      <div class="rl-row">
+        <button type="button" rlButton="danger" (click)="confirmAction.set('delete')">
+          <svg lucideTrash2 [size]="16" aria-hidden="true"></svg><span>Eliminar chat web</span>
+        </button>
+      </div>
+    </rl-section>
+  }
+</rl-page>
+
+@switch (confirmAction()) {
+  @case ('rotate') {
+    <rl-confirm-dialog
+      title="¿Cambiar la clave?"
+      message="El código actual deja de funcionar; tendrás que pegar el nuevo."
+      confirmLabel="Cambiar clave"
+      [busy]="confirmBusy()"
+      (confirmed)="runConfirmed()"
+      (cancelled)="confirmAction.set(null)"
+    />
+  }
+  @case ('delete') {
+    <rl-confirm-dialog
+      title="¿Eliminar el chat web?"
+      message="El chat web dejará de funcionar en tu tienda. Esta acción no se puede deshacer."
+      confirmLabel="Eliminar"
+      [danger]="true"
+      [busy]="confirmBusy()"
+      (confirmed)="runConfirmed()"
+      (cancelled)="confirmAction.set(null)"
+    />
+  }
+}

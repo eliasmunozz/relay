@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tienda de prueba</title>
+    <style>
+      body { margin: 0; font-family: Georgia, serif; background: #faf7f2; color: #222; }
+      header { padding: 24px 32px; background: #2d4a3e; color: #fff; }
+      main { padding: 32px; max-width: 900px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+      .card { background: #fff; border: 1px solid #e5ded3; border-radius: 8px; padding: 16px; }
+      /* Hostile styles: the widget's button must not be affected */
+      button { background: hotpink !important; border-radius: 0 !important; }
+      code { background: #eee; padding: 2px 4px; }
+    </style>
+  </head>
+  <body>
+    <header><h1>Tienda de prueba</h1></header>
+    <main>
+      <p>Página de otro origen para probar el widget. Abre <code>?k=pk_...</code> con la clave pública de un canal
+        cuyo dominio permitido incluya <code>http://tienda.localhost:8091</code>.</p>
+      <div class="grid">
+        <div class="card">Polerón azul — $19.990</div>
+        <div class="card">Zapatillas — $39.990</div>
+        <div class="card">Mochila — $24.990</div>
+      </div>
+    </main>
+    <script>
+      // Same as pasting the snippet, with the key from the address bar (dev only)
+      const key = new URLSearchParams(location.search).get('k');
+      const widget = new URLSearchParams(location.search).get('w') || 'http://widget.localhost:8090';
+      if (key) {
+        const s = document.createElement('script');
+        s.src = widget + '/widget.js';
+        s.async = true;
+        s.dataset.channel = key;
+        document.body.appendChild(s);
+      }
+    </script>
+  </body>
+</html>

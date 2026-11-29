@@ -1,0 +1,33 @@
+@switch (message().senderType) {
+  @case ('SYSTEM') {
+    <p class="system">
+      <span>{{ message().body }} · {{ time() }}</span>
+    </p>
+  }
+  @case ('MEMBER') {
+    <div class="msg agent">
+      <p class="bubble">{{ message().body }}</p>
+      <span class="meta"
+        >{{ message().senderName || 'Ejecutivo' }} ·
+        <time [attr.datetime]="message().createdAt">{{ time() }}</time></span
+      >
+    </div>
+  }
+  @case ('AI') {
+    <div class="msg agent ai">
+      <p class="bubble">{{ message().body }}</p>
+      <span class="meta"
+        >{{ message().senderName || 'relAI' }} <rl-tag tone="blue">IA</rl-tag> ·
+        <time [attr.datetime]="message().createdAt">{{ time() }}</time></span
+      >
+    </div>
+  }
+  @case ('CONTACT') {
+    <div class="msg visitor">
+      <p class="bubble">{{ message().body }}</p>
+      <span class="meta"
+        ><time [attr.datetime]="message().createdAt">{{ time() }}</time></span
+      >
+    </div>
+  }
+}

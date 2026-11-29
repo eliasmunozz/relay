@@ -1,0 +1,54 @@
+<rl-auth-layout>
+  @if (noAccess()) {
+    <h1 class="rl-auth-title">Sin acceso</h1>
+    <rl-alert tone="danger">Tu cuenta no tiene acceso a ninguna organización activa.</rl-alert>
+  } @else {
+    <h1 class="rl-auth-title">Elige una organización</h1>
+    <p class="rl-auth-lead">
+      @if (ready()) {
+        Cambiarás de organización. El resto del panel mostrará los datos de la que elijas.
+      } @else {
+        Tienes acceso a varias. Elige con cuál quieres trabajar.
+      }
+    </p>
+
+    <ul class="rl-org-pick" aria-label="Organizaciones">
+      @for (organization of organizations(); track organization.id) {
+        <li>
+          <button
+            type="button"
+            class="rl-org-pick-item"
+            [disabled]="busyId() !== null"
+            (click)="choose(organization)"
+          >
+            <rl-avatar [initials]="initialsOf(organization.name)" tone="peach" />
+            <span class="rl-grow">
+              <b>{{ organization.name }}</b>
+              <span>{{ roleLabel(organization.role) }}</span>
+            </span>
+            @if (organization.id === currentId()) {
+              <rl-badge tone="success">Actual</rl-badge>
+            } @else if (busyId() === organization.id) {
+              <span class="rl-muted rl-small">Cambiando…</span>
+            } @else {
+              <svg lucideChevronRight [size]="18" aria-hidden="true"></svg>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (error(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  }
+
+  <p class="rl-auth-foot">
+    @if (ready()) {
+      <a routerLink="/bandeja">Volver a la bandeja</a> ·
+    } @else if (!noAccess()) {
+      Puedes cambiar de organización después desde tu menú.
+    }
+    <button type="button" rlButton="link" (click)="signOut()">Salir</button>
+  </p>
+</rl-auth-layout>

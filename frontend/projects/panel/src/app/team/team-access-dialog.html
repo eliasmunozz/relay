@@ -1,0 +1,67 @@
+<rl-dialog [title]="'Áreas de ' + member().name" [busy]="submitting()" (closed)="closed.emit()">
+  <p class="rl-muted">
+    Elige las áreas que atiende {{ member().name }}. Si eliges algunos sitios, solo verá los chats
+    de esos sitios.
+  </p>
+
+  @if (companies().length === 0) {
+    <p class="rl-muted">Todavía no hay empresas con áreas.</p>
+  }
+
+  @for (company of companies(); track company.id) {
+    <section class="company" [attr.aria-labelledby]="'access-company-' + company.id">
+      <h3 class="company-name" [id]="'access-company-' + company.id">{{ company.name }}</h3>
+
+      @if (company.teams.length === 0) {
+        <p class="rl-muted">Esta empresa todavía no tiene áreas.</p>
+      }
+
+      @for (team of company.teams; track team.id) {
+        <div class="area">
+          <p class="area-name">{{ team.name }}</p>
+          <label class="rl-check">
+            <input
+              type="checkbox"
+              [checked]="grantFor(team.id).wholeTeam"
+              (change)="setWhole(team.id, $event)"
+            />
+            <span>Toda el área</span>
+          </label>
+
+          @if (showSites(company, team.id)) {
+            <details class="sites" [open]="grantFor(team.id).siteIds.length > 0">
+              <summary>Solo en algunos sitios</summary>
+              <ul class="site-list">
+                @for (site of company.sites; track site.id) {
+                  <li>
+                    <label class="rl-check">
+                      <input
+                        type="checkbox"
+                        [checked]="grantFor(team.id).siteIds.includes(site.id)"
+                        (change)="setSite(team.id, site.id, $event)"
+                      />
+                      <span>{{ site.name }}</span>
+                    </label>
+                  </li>
+                }
+              </ul>
+            </details>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  @if (formError(); as message) {
+    <rl-alert tone="danger">{{ message }}</rl-alert>
+  }
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button type="button" rlButton="primary" [disabled]="submitting()" (click)="save()">
+      {{ submitting() ? 'Guardando…' : 'Guardar áreas' }}
+    </button>
+  </ng-container>
+</rl-dialog>

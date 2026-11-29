@@ -1,0 +1,204 @@
+<rl-page title="Reportes">
+  <span rlPageMeta>Conversaciones, motivos y sentimiento, con los informes de la IA.</span>
+
+  @if (allowed()) {
+    <div class="messages">
+      @if (loadError(); as message) {
+        <rl-alert tone="danger">
+          {{ message }}
+          <button type="button" rlAlertAction rlButton rlSize="sm" (click)="load()">
+            Reintentar
+          </button>
+        </rl-alert>
+      }
+      @if (status(); as current) {
+        @if (!current.aiAvailable) {
+          <rl-alert tone="warning">{{ aiText() }}</rl-alert>
+        } @else if (current.pending > 0) {
+          <rl-alert tone="info">
+            {{ pendingLine(current.pending) }}
+            <button
+              type="button"
+              rlAlertAction
+              rlButton
+              rlSize="sm"
+              [disabled]="analyzing()"
+              (click)="analyzeNow()"
+            >
+              {{ analyzing() ? 'Analizando…' : 'Analizar ahora' }}
+            </button>
+          </rl-alert>
+        }
+      }
+      @if (analyzeNotice(); as message) {
+        <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+      }
+      @if (analyzeError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+      @if (summaryError(); as message) {
+        <rl-alert tone="danger">
+          {{ message }}
+          <button type="button" rlAlertAction rlButton rlSize="sm" (click)="reloadSummary()">
+            Reintentar
+          </button>
+        </rl-alert>
+      }
+    </div>
+
+    <div class="filters">
+      <rl-field label="Periodo" for="reports-period" layout="stack">
+        <select
+          #periodSelect
+          id="reports-period"
+          rlControl
+          (change)="selectPeriod(periodSelect.value)"
+        >
+          @for (option of periodOptions; track option.value) {
+            <option [value]="option.value" [selected]="option.value === period()">
+              {{ option.label }}
+            </option>
+          }
+        </select>
+      </rl-field>
+      <rl-field label="Sitio" for="reports-site" layout="stack">
+        <select #siteSelect id="reports-site" rlControl (change)="selectSite(siteSelect.value)">
+          <option value="" [selected]="siteId() === null">Todos los sitios</option>
+          @for (site of sites(); track site.id) {
+            <option [value]="site.id" [selected]="site.id === siteId()">{{ site.name }}</option>
+          }
+        </select>
+      </rl-field>
+      <rl-field label="Área" for="reports-team" layout="stack">
+        <select #teamSelect id="reports-team" rlControl (change)="selectTeam(teamSelect.value)">
+          <option value="" [selected]="teamId() === null">Todas las áreas</option>
+          @for (team of teams(); track team.id) {
+            <option [value]="team.id" [selected]="team.id === teamId()">{{ team.name }}</option>
+          }
+        </select>
+      </rl-field>
+    </div>
+
+    @if (view(); as data) {
+      <div class="kpis">
+        @for (tile of data.tiles; track tile.label) {
+          <div class="kpi">
+            <span class="kpi-value">{{ tile.value }}</span>
+            <span class="kpi-label">{{ tile.label }}</span>
+            @if (tile.sub) {
+              <span class="kpi-sub">{{ tile.sub }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="charts">
+        <rl-section title="Conversaciones por semana" headingId="weeks-title">
+          <rl-column-chart [items]="data.weeks" valueLabel="conversaciones" />
+        </rl-section>
+
+        @if (data.analyzed === 0) {
+          <rl-empty-state
+            class="wide"
+            size="sm"
+            title="Análisis de conversaciones"
+            text="Aún no hay conversaciones analizadas en este periodo."
+          />
+        } @else {
+          <rl-section title="Motivos por categoría" headingId="categories-title">
+            <rl-bar-list [items]="data.categories" [total]="data.analyzed" />
+          </rl-section>
+          <rl-section title="Sentimiento" headingId="sentiment-title">
+            <rl-split-bar [segments]="data.sentiment" />
+          </rl-section>
+          <rl-section title="Tipo de contacto" headingId="kinds-title">
+            <rl-bar-list [items]="data.kinds" [total]="data.analyzed" />
+          </rl-section>
+          <rl-section title="Temas más consultados" headingId="topics-title">
+            <rl-bar-list [items]="data.topics" />
+          </rl-section>
+          <rl-section title="Productos más mencionados" headingId="products-title">
+            <rl-bar-list [items]="data.products" />
+          </rl-section>
+        }
+
+        <rl-section title="Por área" headingId="teams-title">
+          <rl-bar-list [items]="data.teams" [total]="data.conversations" />
+        </rl-section>
+      </div>
+    } @else if (summaryLoading()) {
+      <p class="rl-muted">Cargando reportes…</p>
+    }
+
+    <rl-section title="Informes" headingId="reports-title">
+      <div class="report-actions">
+        <button type="button" rlButton="primary" [disabled]="!canGenerate()" (click)="generate()">
+          {{ generating() ? 'Generando…' : 'Generar informe del periodo' }}
+        </button>
+        <p class="rl-muted">
+          La IA redacta hallazgos y recomendaciones con los números del periodo y los filtros
+          elegidos.
+        </p>
+      </div>
+      @if (reportError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+
+      <ng-template #reportBody let-report>
+        @if (report.findings.length > 0) {
+          <h4>Hallazgos</h4>
+          <ul class="findings">
+            @for (finding of report.findings; track $index) {
+              <li>
+                <strong>{{ finding.title }}</strong>
+                <span class="finding-detail">{{ finding.detail }}</span>
+              </li>
+            }
+          </ul>
+        }
+        @if (report.recommendations.length > 0) {
+          <h4>Recomendaciones</h4>
+          <ol class="recommendations">
+            @for (item of report.recommendations; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ol>
+        }
+        <p class="rl-muted report-foot">{{ generatedOf(report) }}</p>
+      </ng-template>
+
+      @if (reports().length === 0) {
+        <p class="rl-muted">Aún no hay informes.</p>
+      } @else {
+        <div class="reports">
+          @for (report of reports(); track report.id; let first = $first) {
+            @if (first) {
+              <article class="report">
+                <h3>{{ report.headline }}</h3>
+                <p class="rl-muted report-meta">{{ metaOf(report) }}</p>
+                <ng-container
+                  [ngTemplateOutlet]="reportBody"
+                  [ngTemplateOutletContext]="{ $implicit: report }"
+                />
+              </article>
+            } @else {
+              <rl-fold [title]="report.headline" [sub]="metaOf(report)" [open]="false">
+                <article class="report">
+                  <ng-container
+                    [ngTemplateOutlet]="reportBody"
+                    [ngTemplateOutletContext]="{ $implicit: report }"
+                  />
+                </article>
+              </rl-fold>
+            }
+          }
+        </div>
+      }
+    </rl-section>
+  } @else {
+    <rl-empty-state
+      title="Reportes"
+      text="Los reportes son para propietarios y administradores de la organización."
+    />
+  }
+</rl-page>

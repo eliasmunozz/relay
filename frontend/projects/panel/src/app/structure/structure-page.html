@@ -1,0 +1,234 @@
+<rl-page title="Sitios y áreas">
+  <span rlPageMeta>Sitios donde está tu tienda y <b>áreas</b> que atienden los chats.</span>
+  <ng-container rlPageActions>
+    @if (!loading() && !loadFailed()) {
+      <button type="button" rlButton="primary" (click)="addCompany()">
+        <svg lucidePlus aria-hidden="true"></svg><span class="rl-btn-label">Agregar empresa</span>
+      </button>
+    }
+  </ng-container>
+  <rl-settings-nav rlPageNav />
+
+  <div class="messages" aria-live="polite">
+    @if (notice(); as message) {
+      <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+    }
+    @if (actionError(); as message) {
+      <rl-alert tone="danger">{{ message }}</rl-alert>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando estructura…</p>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      {{ loadError }}
+      <button type="button" rlAlertAction rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else {
+    @if (singleCompany(); as company) {
+      <ng-container *ngTemplateOutlet="sections; context: { $implicit: company }" />
+    } @else {
+      @for (company of companies(); track company.id) {
+        <rl-section title="{{ company.name }}" [headingId]="'company-' + company.id">
+          <div rlSectionAside class="rl-row">
+            <button type="button" rlButton="ghost" rlSize="sm" (click)="renameCompany(company)">
+              Renombrar
+            </button>
+            <button type="button" rlButton="ghost" rlSize="sm" (click)="askDeleteCompany(company)">
+              Eliminar
+            </button>
+          </div>
+          <ng-container *ngTemplateOutlet="sections; context: { $implicit: company }" />
+        </rl-section>
+      } @empty {
+        <p class="rl-muted">Todavía no hay empresas.</p>
+      }
+    }
+  }
+</rl-page>
+
+<ng-template #sections let-company>
+  <rl-section
+    title="Sitios"
+    [level]="singleCompany() ? 2 : 3"
+    [sub]="countLabel(company.sites.length, 'sitio', 'sitios')"
+    [headingId]="'sites-' + company.id"
+  >
+    <div rlSectionAside>
+      <button type="button" rlButton rlSize="sm" (click)="addSite(company)">
+        <svg lucidePlus [size]="16" aria-hidden="true"></svg><span>Agregar sitio</span>
+      </button>
+    </div>
+
+    @if (company.sites.length === 0) {
+      <p class="rl-muted">Todavía no hay sitios.</p>
+    } @else {
+      <div class="rl-grid-scroll">
+        <table rlGrid cards>
+          <thead>
+            <tr>
+              <th scope="col">Sitio</th>
+              <th scope="col">Chat web</th>
+              <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (site of company.sites; track site.id) {
+              <tr animate.enter="rl-rise-in" animate.leave="rl-fade-out">
+                <td class="rl-card-title" data-label="Sitio">
+                  <b>{{ site.name }}</b>
+                  @if (site.url; as url) {
+                    <a
+                      class="rl-sub rl-break"
+                      [href]="url"
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {{ url }}
+                    </a>
+                  }
+                </td>
+                <td data-label="Chat web">
+                  <rl-badge [tone]="channelStateTone(site)">{{ channelStateLabel(site) }}</rl-badge>
+                </td>
+                <td class="rl-card-actions rl-right" data-label="Acciones">
+                  <div class="rl-row-actions">
+                    @if (site.channel; as channel) {
+                      <a
+                        rlButton="link"
+                        rlSize="sm"
+                        [routerLink]="['/ajustes/canales', channel.id]"
+                      >
+                        <svg lucideMessageSquare [size]="16" aria-hidden="true"></svg>
+                        <span>Chat web</span>
+                      </a>
+                    } @else {
+                      <button
+                        type="button"
+                        rlButton="link"
+                        rlSize="sm"
+                        [disabled]="channelBusySiteId() !== null"
+                        (click)="createChannel(site)"
+                      >
+                        <svg lucideMessageSquare [size]="16" aria-hidden="true"></svg>
+                        <span>
+                          {{ channelBusySiteId() === site.id ? 'Creando…' : 'Crear chat web' }}
+                        </span>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      rlButton="link"
+                      rlSize="sm"
+                      [attr.aria-label]="'Acciones de ' + site.name"
+                      [rlMenuTrigger]="siteMenu"
+                    >
+                      Acciones <svg lucideChevronDown [size]="14" aria-hidden="true"></svg>
+                    </button>
+                    <ng-template #siteMenu>
+                      <div rlMenu>
+                        <button type="button" rlMenuItem (rlMenuItemTriggered)="editSite(site)">
+                          Editar sitio
+                        </button>
+                        <div class="rl-menu-sep"></div>
+                        <button
+                          type="button"
+                          rlMenuItem
+                          rlMenuItemDanger
+                          (rlMenuItemTriggered)="askDeleteSite(site)"
+                        >
+                          Eliminar sitio
+                        </button>
+                      </div>
+                    </ng-template>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </rl-section>
+
+  <rl-section
+    title="Áreas"
+    [level]="singleCompany() ? 2 : 3"
+    [sub]="countLabel(company.teams.length, 'área', 'áreas')"
+    [headingId]="'teams-' + company.id"
+  >
+    <div rlSectionAside>
+      <button type="button" rlButton rlSize="sm" (click)="addTeam(company)">
+        <svg lucidePlus [size]="16" aria-hidden="true"></svg><span>Agregar área</span>
+      </button>
+    </div>
+
+    @if (company.teams.length === 0) {
+      <p class="rl-muted">Todavía no hay áreas.</p>
+    } @else {
+      <div class="rl-grid-scroll">
+        <table rlGrid cards>
+          <thead>
+            <tr>
+              <th scope="col">Área</th>
+              <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (team of company.teams; track team.id) {
+              <tr animate.enter="rl-rise-in" animate.leave="rl-fade-out">
+                <td class="rl-card-title" data-label="Área">
+                  <b>{{ team.name }}</b>
+                </td>
+                <td class="rl-card-actions rl-right" data-label="Acciones">
+                  <div class="rl-row-actions">
+                    <button type="button" rlButton="link" rlSize="sm" (click)="renameTeam(team)">
+                      Renombrar
+                    </button>
+                    <button type="button" rlButton="link" rlSize="sm" (click)="askDeleteTeam(team)">
+                      Eliminar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </rl-section>
+</ng-template>
+
+@if (nameRequest(); as request) {
+  <rl-name-dialog
+    [title]="request.title"
+    [label]="request.label"
+    [actionLabel]="request.actionLabel"
+    [initialName]="request.initialName"
+    [save]="request.save"
+    (saved)="onNameSaved(request)"
+    (closed)="nameRequest.set(null)"
+  />
+}
+
+@if (siteRequest(); as request) {
+  <rl-site-dialog
+    [site]="request.site"
+    [save]="request.save"
+    (saved)="onSiteSaved(request)"
+    (closed)="siteRequest.set(null)"
+  />
+}
+
+@if (confirmRequest(); as request) {
+  <rl-confirm-dialog
+    [title]="request.title"
+    [message]="request.message"
+    [confirmLabel]="request.confirmLabel"
+    [danger]="true"
+    [busy]="confirmBusy()"
+    (confirmed)="confirmAction()"
+    (cancelled)="confirmRequest.set(null)"
+  />
+}

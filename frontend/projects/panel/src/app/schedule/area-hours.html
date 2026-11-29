@@ -1,0 +1,125 @@
+<article class="area" [attr.aria-labelledby]="'area-name-' + team().teamId">
+  <header class="area-head">
+    <h3 class="area-name" [id]="'area-name-' + team().teamId">{{ team().teamName }}</h3>
+    @if (!editing()) {
+      <button
+        type="button"
+        rlButton
+        rlSize="sm"
+        [attr.aria-label]="'Editar horario de ' + team().teamName"
+        (click)="startEditing()"
+      >
+        Editar horario
+      </button>
+    }
+  </header>
+
+  @if (!editing()) {
+    @if (!hasRanges()) {
+      <div><rl-badge tone="success">Atiende siempre</rl-badge></div>
+    } @else {
+      <ol class="week">
+        @for (day of week(); track day.value) {
+          <li class="week-day" [class.is-closed]="day.times.length === 0">
+            <span class="day-name">{{ day.label }}</span>
+            @if (day.times.length > 0) {
+              <span class="day-times">{{ day.times.join(', ') }}</span>
+            } @else {
+              <span class="day-times">No atiende</span>
+            }
+          </li>
+        }
+      </ol>
+    }
+  } @else {
+    <div class="editor" animate.enter="rl-rise-in">
+      <div class="rl-row">
+        <button type="button" rlButton rlSize="sm" (click)="clearRanges()">Atiende siempre</button>
+        <button
+          type="button"
+          rlButton
+          rlSize="sm"
+          [disabled]="!mondayFilled()"
+          (click)="copyMonday()"
+        >
+          Copiar el lunes a los días hábiles
+        </button>
+      </div>
+      <p class="rl-small rl-muted">Sin tramos, el área atiende en cualquier momento.</p>
+
+      @for (day of weekdays; track day.value) {
+        <fieldset class="day">
+          <legend>{{ day.label }}</legend>
+
+          @for (row of rowsOf(day.value); track row.key; let index = $index) {
+            <div class="range">
+              <rl-field label="Inicio" layout="stack" [for]="inputId(row, 'opens')">
+                <input
+                  rlControl
+                  type="time"
+                  [id]="inputId(row, 'opens')"
+                  [value]="row.opens"
+                  (input)="setTime(row.key, 'opens', $event)"
+                />
+              </rl-field>
+              <rl-field label="Término" layout="stack" [for]="inputId(row, 'closes')">
+                <input
+                  rlControl
+                  type="time"
+                  [id]="inputId(row, 'closes')"
+                  [value]="row.closes"
+                  (input)="setTime(row.key, 'closes', $event)"
+                />
+              </rl-field>
+              <button
+                type="button"
+                rlButton="ghost"
+                rlSize="sm"
+                rlIconOnly
+                [attr.aria-label]="
+                  'Quitar tramo ' + (index + 1) + ' del ' + day.label.toLowerCase()
+                "
+                (click)="removeRange(row.key)"
+              >
+                <svg lucideX [size]="16" aria-hidden="true"></svg>
+              </button>
+            </div>
+          } @empty {
+            <p class="rl-small rl-muted">Sin tramos.</p>
+          }
+
+          <div>
+            <button
+              type="button"
+              rlButton
+              rlSize="sm"
+              [disabled]="rowsOf(day.value).length >= maxRanges"
+              (click)="addRange(day.value)"
+            >
+              Agregar tramo
+            </button>
+          </div>
+        </fieldset>
+      }
+
+      @if (rangesError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+
+      <div aria-live="polite">
+        @if (formError(); as message) {
+          <rl-alert tone="danger">{{ message }}</rl-alert>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="button" rlButton="ghost" [disabled]="saving()" (click)="cancelEditing()">
+          Cancelar
+        </button>
+        <button type="button" rlButton="primary" [disabled]="saving()" (click)="save()">
+          {{ saving() ? 'Guardando…' : 'Guardar horario' }}
+        </button>
+      </div>
+    </div>
+  }
+</article>

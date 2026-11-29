@@ -1,0 +1,53 @@
+# Demo environment: builds the production image and starts it with the example organizations.
+#   docker compose up --build
+# Panel at http://app.localhost:8090, platform admin at http://plataforma.localhost:8090,
+# example store with the chat widget at http://tienda.localhost:8091/andes.html, emails at http://localhost:8026.
+# Optional: RELAY_AI_API_KEY=<Claude API key> docker compose up --build turns on the AI assistant.
+name: relay-demo
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: admin # owns the tables: only Flyway uses it
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: relay
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro # "app" role, without superuser so RLS applies
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d relay"]
+      interval: 2s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit # catches every email the app sends (invitations, password recovery)
+    ports: ["127.0.0.1:8026:8025"]
+
+  app:
+    build: .
+    environment:
+      # The dev profile writes the example organizations and their conversations
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: db
+      DB_PORT: "5432"
+      MAIL_HOST: mailpit
+      RELAY_PANEL_BASE_URL: http://app.localhost:8090
+      RELAY_AI_API_KEY: ${RELAY_AI_API_KEY:-}
+    ports: ["127.0.0.1:8090:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # A store on another origin that embeds the chat widget, like a customer's site would
+  store:
+    image: eclipse-temurin:25-jdk # jwebserver ships with the JDK
+    command: ["jwebserver", "-b", "0.0.0.0", "-p", "8091", "-d", "/site"]
+    volumes:
+      - ./docker/store:/site:ro
+    ports: ["127.0.0.1:8091:8091"]
+
+volumes:
+  pgdata:

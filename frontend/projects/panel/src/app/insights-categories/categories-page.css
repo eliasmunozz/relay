@@ -1,0 +1,18 @@
+/* The intro and the notices sit above the list, with room before it */
+.intro {
+  max-width: 70ch;
+  margin: 0 0 24px;
+}
+
+.messages:has(> *) {
+  margin-bottom: 24px;
+}
+
+.ai-notice {
+  margin-bottom: 24px;
+}
+
+.description {
+  display: block;
+  margin-top: 2px;
+}

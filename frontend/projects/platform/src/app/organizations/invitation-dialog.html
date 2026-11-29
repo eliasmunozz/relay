@@ -1,0 +1,60 @@
+<rl-dialog title="Invitar a una persona" [busy]="submitting()" (closed)="closed.emit()">
+  @if (link(); as url) {
+    <p class="rl-muted">Envíale este enlace a la persona; vence en 7 días.</p>
+    <rl-invitation-link inputId="invitation-link" [link]="url" />
+  } @else {
+    <form id="invite-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="rl-fields">
+        <rl-field
+          label="Correo"
+          for="invite-email"
+          layout="stack"
+          [required]="true"
+          [error]="fieldError('email')"
+        >
+          <input
+            rlControl
+            id="invite-email"
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+            spellcheck="false"
+            [attr.aria-invalid]="fieldError('email') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('email') ? 'invite-email-error' : null"
+          />
+        </rl-field>
+
+        <rl-field label="Rol" for="invite-role" layout="stack" [error]="fieldError('role')">
+          <select
+            rlControl
+            id="invite-role"
+            formControlName="role"
+            [attr.aria-invalid]="fieldError('role') ? 'true' : null"
+            [attr.aria-describedby]="fieldError('role') ? 'invite-role-error' : null"
+          >
+            @for (role of roles(); track role) {
+              <option [value]="role">{{ roleLabels[role] }}</option>
+            }
+          </select>
+        </rl-field>
+      </div>
+
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </form>
+  }
+
+  <ng-container rlDialogFoot>
+    @if (link()) {
+      <button type="button" rlButton="primary" (click)="closed.emit()">Listo</button>
+    } @else {
+      <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+        Cancelar
+      </button>
+      <button type="submit" form="invite-form" rlButton="primary" [disabled]="submitting()">
+        {{ submitting() ? 'Creando…' : 'Crear invitación' }}
+      </button>
+    }
+  </ng-container>
+</rl-dialog>

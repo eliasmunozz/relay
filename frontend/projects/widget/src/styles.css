@@ -1,0 +1,83 @@
+/* Widget tokens and primitives. Own variables: the shared tokens would pull the Inter font into the iframe. */
+
+:root {
+  /*
+   * Neutral on purpose: the widget lives on stores of every style, so it uses the system font, grays and one accent.
+   * A store's own color would only replace --rl-accent and --rl-accent-text.
+   */
+  --rl-surface: #ffffff;
+  --rl-surface-muted: #f4f4f5;
+  --rl-surface-sunken: #fafafa;
+  --rl-border: #e4e4e7;
+  --rl-border-strong: #d4d4d8;
+  --rl-text: #18181b;
+  --rl-text-secondary: #52525b;
+  --rl-text-muted: #71717a;
+  --rl-accent: #18181b;
+  --rl-accent-hover: #3f3f46;
+  --rl-accent-text: #ffffff;
+  --rl-focus: #2563eb;
+  --rl-danger: #b91c1c;
+  --rl-danger-bg: #fef2f2;
+  --rl-success: #16a34a;
+  --rl-warning: #d97706;
+  --rl-idle: #a1a1aa;
+  --rl-radius-sm: 10px;
+  --rl-radius: 14px;
+  --rl-radius-bubble: 18px;
+  --rl-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --rl-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --rl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  background: var(--rl-surface);
+  color: var(--rl-text);
+  font-family: var(--rl-font);
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--rl-focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

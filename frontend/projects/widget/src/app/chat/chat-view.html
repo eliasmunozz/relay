@@ -1,0 +1,114 @@
+<section class="chat" aria-label="Conversación">
+  <div class="log" role="log" aria-live="polite" aria-relevant="additions" #log>
+    <ul class="messages">
+      @for (message of store.messages(); track message.id) {
+        @if (message.senderType === 'SYSTEM') {
+          <li class="system">
+            <p class="system__text">{{ message.body }}</p>
+          </li>
+        } @else {
+          <li class="msg" [class.msg--visitor]="message.senderType === 'CONTACT'">
+            <span class="msg__author" [class.sr-only]="message.senderType === 'CONTACT'"
+              >{{ authorOf(message) }}
+              @if (message.senderType === 'AI') {
+                <span class="msg__tag">IA</span>
+              }
+            </span>
+            <p class="bubble">{{ message.body }}</p>
+            <time class="msg__time" [attr.datetime]="message.createdAt">{{ timeOf(message) }}</time>
+          </li>
+        }
+      }
+      @if (showTyping()) {
+        <li class="msg" aria-live="polite">
+          <p class="typing__bubble">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>{{ typingText() }}</span>
+          </p>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="status" [attr.data-status]="store.status()">
+    <span class="status__text" role="status"
+      ><span class="dot" aria-hidden="true"></span>{{ statusLine() }}</span
+    >
+    @if (store.status() === 'CLOSED') {
+      <button type="button" class="link-button" (click)="store.startNewConversation()">
+        Nueva conversación
+      </button>
+    }
+  </div>
+
+  @if (store.isAiAttending()) {
+    <div class="ai">
+      <div class="ai__bar">
+        <p class="ai__text">Te atiende un asistente con IA.</p>
+        <button
+          type="button"
+          class="ai__button"
+          [disabled]="store.requestingPerson() || store.personRequested()"
+          (click)="requestPerson()"
+        >
+          {{
+            store.requestingPerson()
+              ? 'Avisando…'
+              : store.personRequested()
+                ? 'Avisamos a tu equipo'
+                : 'Hablar con una persona'
+          }}
+        </button>
+      </div>
+      @if (store.personRequestError(); as error) {
+        <p class="field-error" role="alert">{{ error }}</p>
+      }
+    </div>
+  }
+
+  <form class="composer" (submit)="submit($event)">
+    <div class="composer__box" [class.is-invalid]="store.sendError()">
+      <label class="sr-only" for="w-composer">Escribe un mensaje</label>
+      <textarea
+        id="w-composer"
+        name="message"
+        rows="1"
+        placeholder="Escribe un mensaje…"
+        [attr.maxlength]="maxLength"
+        [readOnly]="store.sending()"
+        [value]="text()"
+        [attr.aria-invalid]="store.sendError() ? 'true' : null"
+        (input)="text.set(valueOf($event))"
+        (keydown)="onKeydown($event)"
+        #composer
+      ></textarea>
+      <button
+        type="submit"
+        class="send"
+        aria-label="Enviar"
+        [disabled]="store.sending() || text().trim() === ''"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m5 12 7-7 7 7" />
+          <path d="M12 19V5" />
+        </svg>
+      </button>
+    </div>
+    @if (showCounter()) {
+      <span class="counter">Quedan {{ remaining() }}</span>
+    }
+    @if (store.sendError(); as error) {
+      <p class="field-error" role="alert">{{ error }}</p>
+    }
+  </form>
+</section>

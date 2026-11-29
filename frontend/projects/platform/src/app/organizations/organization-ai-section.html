@@ -1,0 +1,103 @@
+<rl-section
+  title="Inteligencia artificial"
+  sub="Clasificación, reportes y asistente con la API de Claude."
+  headingId="ai-title"
+>
+  @if (loadFailed()) {
+    <rl-alert tone="danger">No pudimos cargar la configuración de IA.</rl-alert>
+  } @else if (ai(); as current) {
+    <div class="messages" aria-live="polite">
+      @if (!current.configured) {
+        <rl-alert tone="warning">
+          El servidor no tiene la clave de la API de Claude (<code>RELAY_AI_API_KEY</code>): la IA
+          no funcionará en ninguna organización hasta configurarla.
+        </rl-alert>
+      }
+      @if (notice(); as message) {
+        <rl-alert tone="success">{{ message }}</rl-alert>
+      }
+      @if (error(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+
+    <dl class="rl-kv">
+      <dt>Estado</dt>
+      <dd>
+        <rl-badge [tone]="current.available ? 'success' : 'neutral'">
+          {{ stateLabel() }}
+        </rl-badge>
+      </dd>
+      <dt>Uso del mes</dt>
+      <dd>
+        <span class="usage">
+          {{ current.usedThisMonth | number: '1.0-0' }} de
+          {{ current.monthlyTokenLimit | number: '1.0-0' }} tokens
+        </span>
+        <span
+          class="meter"
+          role="meter"
+          aria-label="Uso del tope mensual"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="usedPercent()"
+          [attr.data-level]="usedPercent() >= 90 ? 'high' : null"
+          ><span class="meter__bar" [style.width.%]="usedPercent()"></span
+        ></span>
+      </dd>
+    </dl>
+
+    <form class="ai-form" (submit)="save($event)" novalidate>
+      <div class="rl-fields">
+        <rl-field
+          label="IA"
+          for="ai-enabled"
+          help="Con la IA apagada, el chat sigue funcionando solo con personas."
+        >
+          <label class="rl-check">
+            <input
+              id="ai-enabled"
+              type="checkbox"
+              rlSwitch
+              [checked]="enabled()"
+              (change)="enabled.set(checkedOf($event))"
+              aria-describedby="ai-enabled-help"
+            />
+            Activa para esta organización
+          </label>
+        </rl-field>
+        <rl-field
+          label="Tope mensual de tokens"
+          for="ai-limit"
+          help="Entrada más salida, por mes calendario. Al llegar al tope la IA se apaga hasta el mes siguiente."
+          [error]="limitError()"
+        >
+          <input
+            id="ai-limit"
+            rlControl
+            inputmode="numeric"
+            [value]="limit()"
+            (input)="limit.set(valueOf($event))"
+            [attr.aria-invalid]="limitError() ? 'true' : null"
+            [attr.aria-describedby]="limitError() ? 'ai-limit-error' : 'ai-limit-help'"
+          />
+        </rl-field>
+      </div>
+      <div class="rl-row">
+        <button type="submit" rlButton [disabled]="saving()">
+          {{ saving() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button
+          type="button"
+          rlButton="ghost"
+          [disabled]="testing() || !current.available"
+          (click)="test()"
+        >
+          {{ testing() ? 'Probando…' : 'Probar conexión' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <p class="rl-muted">Cargando…</p>
+  }
+</rl-section>

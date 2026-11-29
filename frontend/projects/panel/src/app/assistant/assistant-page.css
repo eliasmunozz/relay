@@ -1,0 +1,132 @@
+.intro {
+  max-width: 70ch;
+  margin: 0 0 24px;
+}
+
+/* The notices stack; the gap only shows while there is one */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.messages:not(:empty) {
+  margin-bottom: 24px;
+}
+
+.site-fields {
+  max-width: 560px;
+  margin-bottom: 32px;
+}
+
+.ai-notice {
+  margin-bottom: 24px;
+}
+
+.assistant-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+
+/* The areas offered by the web chat: a row of checks */
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.counter {
+  display: block;
+  margin-top: 4px;
+  color: var(--rl-muted);
+  text-align: right;
+}
+
+.counter-over {
+  color: var(--rl-danger);
+}
+
+.test {
+  max-width: 760px;
+  margin-top: 40px;
+}
+
+/* The test transcript: the visitor on the right, the assistant on the left, hand-offs in the middle */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 160px;
+  max-height: 420px;
+  margin-bottom: 16px;
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid var(--rl-line);
+  background: var(--rl-grid-odd);
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  max-width: 75%;
+}
+
+.turn.contact {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.turn.ai {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.turn-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: var(--rl-muted);
+  font-size: 12px;
+}
+
+/* Model and visitor text is plain text: interpolated, never HTML */
+.bubble {
+  margin: 0;
+  padding: 8px 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.contact .bubble {
+  border: 1px solid var(--rl-line);
+  background: var(--rl-bubble-visitor);
+}
+
+.ai .bubble {
+  border: 1px solid var(--rl-info-line);
+  background: var(--rl-info-bg);
+}
+
+.system {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.system span {
+  padding: 3px 10px;
+  border: 1px solid var(--rl-warning-line);
+  background: var(--rl-warning-bg);
+  color: var(--rl-ink);
+  font-size: 12.5px;
+  text-align: center;
+}

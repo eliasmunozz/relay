@@ -1,0 +1,36 @@
+<button
+  type="button"
+  class="item"
+  [class.is-unread]="conversation().unread > 0"
+  [attr.data-urgency]="urgency()"
+  [attr.aria-current]="selected() ? 'true' : null"
+  (click)="picked.emit(conversation().id)"
+>
+  <rl-avatar [initials]="initials()" [tone]="waiting() || ai() ? 'neutral' : 'peach'" />
+  <span class="name">{{ name() }}</span>
+  <time class="time">{{ time() }}</time>
+  <span class="preview">{{ preview() }}</span>
+  <span class="meta">
+    @if (waiting() || ai()) {
+      <span class="wait">
+        <svg lucideClock [size]="13" aria-hidden="true"></svg>
+        <span class="rl-sr-only">{{ statusText() }}, esperando hace</span> {{ wait() }}
+      </span>
+    } @else {
+      <rl-badge [tone]="statusTone()">{{ statusText() }}</rl-badge>
+    }
+    @if (ai()) {
+      <rl-tag tone="blue">IA</rl-tag>
+    }
+    @if (teamName()) {
+      <rl-tag [tone]="teamTone()">{{ teamName() }}</rl-tag>
+    }
+    @if (siteName()) {
+      <rl-tag class="rl-hide-phone">{{ siteName() }}</rl-tag>
+    }
+    @if (conversation().unread > 0) {
+      <rl-count class="unread" tone="accent" [value]="conversation().unread" />
+      <span class="rl-sr-only">mensajes sin leer</span>
+    }
+  </span>
+</button>

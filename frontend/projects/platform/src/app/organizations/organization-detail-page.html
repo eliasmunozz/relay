@@ -1,0 +1,214 @@
+<rl-page
+  [title]="organization()?.name ?? 'Organización'"
+  backLink="/organizaciones"
+  backLabel="Clientes"
+>
+  <ng-container rlPageMeta>
+    @if (organization(); as org) {
+      <rl-badge [tone]="active() ? 'success' : 'danger'">{{
+        active() ? 'Activa' : 'Suspendida'
+      }}</rl-badge>
+      <span class="rl-mono rl-hint">{{ org.slug }}</span>
+      <span class="rl-hint">Creada el {{ org.createdAt | date: 'd MMM y' }}</span>
+    }
+  </ng-container>
+  <ng-container rlPageActions>
+    <button type="button" rlButton [disabled]="!organization()" (click)="openDialog.set('invite')">
+      <svg lucideMail aria-hidden="true"></svg><span class="rl-btn-label">Invitar</span>
+    </button>
+    <button
+      type="button"
+      rlButton="primary"
+      [disabled]="!organization()"
+      (click)="openDialog.set('create')"
+    >
+      <svg lucideUserPlus aria-hidden="true"></svg><span class="rl-btn-label">Crear usuario</span>
+    </button>
+  </ng-container>
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando organización…</p>
+  } @else if (loadError() === 'not-found') {
+    <rl-alert tone="danger">No encontramos esta organización.</rl-alert>
+  } @else if (loadError()) {
+    <rl-alert tone="danger">
+      No pudimos cargar la organización.
+      <button rlAlertAction type="button" rlButton rlSize="sm" (click)="retry()">Reintentar</button>
+    </rl-alert>
+  } @else if (organization(); as org) {
+    <div class="messages">
+      @if (notice(); as message) {
+        <rl-alert tone="success">{{ message }}</rl-alert>
+      }
+      @if (actionError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+
+    <rl-section title="Organización" headingId="organization-title">
+      <dl class="rl-kv">
+        <dt>Nombre</dt>
+        <dd>{{ org.name }}</dd>
+        <dt>Identificador</dt>
+        <dd class="rl-mono">{{ org.slug }}</dd>
+        <dt>Estado</dt>
+        <dd>
+          <rl-badge [tone]="active() ? 'success' : 'danger'">{{
+            active() ? 'Activa' : 'Suspendida'
+          }}</rl-badge>
+        </dd>
+        <dt>Creada</dt>
+        <dd>{{ org.createdAt | date: 'd MMM y, HH:mm' }}</dd>
+      </dl>
+    </rl-section>
+
+    <rl-section title="Equipo" [sub]="membersSummary()" headingId="members-title">
+      @if (members().length === 0) {
+        <p class="rl-muted">Aún no hay miembros.</p>
+      } @else {
+        <div class="rl-grid-scroll">
+          <table rlGrid cards>
+            <thead>
+              <tr>
+                <th scope="col">Persona</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (member of members(); track member.id) {
+                <tr [class.is-disabled]="member.status !== 'ACTIVE'">
+                  <td class="rl-card-title" data-label="Persona">
+                    <span class="rl-person">
+                      <rl-avatar [initials]="initialsOf(member.name)" size="sm" />
+                      <span>
+                        <b>{{ member.name }}</b>
+                        <span class="rl-sub rl-break">{{ member.email }}</span>
+                      </span>
+                    </span>
+                  </td>
+                  <td data-label="Rol">{{ roleLabels[member.role] }}</td>
+                  <td data-label="Estado">
+                    <rl-badge [tone]="member.status === 'ACTIVE' ? 'success' : 'neutral'">
+                      {{ statusLabels[member.status] }}
+                    </rl-badge>
+                  </td>
+                  <td class="rl-card-actions rl-right" data-label="Acciones">
+                    <button
+                      type="button"
+                      rlButton="link"
+                      rlSize="sm"
+                      (click)="openPasswordDialog(member)"
+                    >
+                      Asignar contraseña temporal
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </rl-section>
+
+    <rl-section title="Invitaciones pendientes" headingId="invitations-title">
+      @if (invitations().length === 0) {
+        <p class="rl-muted">No hay invitaciones pendientes.</p>
+      } @else {
+        <div class="rl-grid-scroll">
+          <table rlGrid cards>
+            <thead>
+              <tr>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Vence</th>
+                <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (invitation of invitations(); track invitation.id) {
+                <tr>
+                  <td class="rl-card-title" data-label="Correo">
+                    <b class="rl-break">{{ invitation.email }}</b>
+                  </td>
+                  <td data-label="Rol">{{ roleLabels[invitation.role] }}</td>
+                  <td data-label="Vence">{{ invitation.expiresAt | date: 'd MMM y, HH:mm' }}</td>
+                  <td class="rl-card-actions rl-right" data-label="Acciones">
+                    <button
+                      type="button"
+                      rlButton="link"
+                      rlSize="sm"
+                      [disabled]="revokingId() !== null"
+                      (click)="revoke(invitation)"
+                    >
+                      Anular
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </rl-section>
+
+    <rl-organization-ai-section [organizationId]="id()" />
+
+    <rl-section [title]="active() ? 'Suspender' : 'Reactivar'" headingId="status-title">
+      <div class="status" [class.rl-danger-zone]="active()">
+        <div class="rl-grow">
+          <b>{{ active() ? 'Suspender' : 'Reactivar' }} {{ org.name }}</b>
+          <span class="rl-small">{{ active() ? suspendMessage : reactivateMessage }}</span>
+        </div>
+        <button
+          type="button"
+          [rlButton]="active() ? 'danger' : ''"
+          [disabled]="statusBusy()"
+          (click)="askStatusChange()"
+        >
+          {{ active() ? 'Suspender organización' : 'Reactivar organización' }}
+        </button>
+      </div>
+    </rl-section>
+
+    @if (statusDialogOpen()) {
+      <rl-confirm-dialog
+        [title]="(active() ? '¿Suspender ' : '¿Reactivar ') + org.name + '?'"
+        [message]="active() ? suspendMessage : reactivateMessage"
+        [confirmLabel]="active() ? 'Suspender' : 'Reactivar'"
+        [danger]="active()"
+        [busy]="statusBusy()"
+        (confirmed)="changeStatus()"
+        (cancelled)="cancelStatusChange()"
+      />
+    }
+  }
+</rl-page>
+
+@if (openDialog() === 'create') {
+  <rl-member-create-dialog
+    [organizationId]="id()"
+    [ownerAllowed]="ownerAllowed()"
+    (created)="onMemberCreated($event)"
+    (closed)="openDialog.set(null)"
+  />
+}
+
+@if (openDialog() === 'invite') {
+  <rl-invitation-dialog
+    [organizationId]="id()"
+    [ownerAllowed]="ownerAllowed()"
+    (created)="onInvitationCreated($event)"
+    (closed)="openDialog.set(null)"
+  />
+}
+
+@if (passwordMember(); as member) {
+  <rl-member-password-dialog
+    [organizationId]="id()"
+    [member]="member"
+    (done)="onPasswordSet()"
+    (closed)="passwordMember.set(null)"
+  />
+}

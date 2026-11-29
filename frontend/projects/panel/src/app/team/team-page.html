@@ -1,0 +1,267 @@
+<rl-page title="Equipo">
+  <span rlPageMeta>
+    Las personas que atienden en <b>{{ organizationName() }}</b
+    >, con su rol y las áreas que pueden tomar.
+  </span>
+  <ng-container rlPageActions>
+    <button type="button" rlButton (click)="openDialog.set('invite')">
+      <svg lucideMail aria-hidden="true"></svg><span class="rl-btn-label">Invitar</span>
+    </button>
+    <button type="button" rlButton="primary" (click)="openDialog.set('create')">
+      <svg lucidePlus aria-hidden="true"></svg><span class="rl-btn-label">Crear usuario</span>
+    </button>
+  </ng-container>
+  <rl-settings-nav rlPageNav />
+
+  @if (notice(); as message) {
+    <rl-alert tone="success" animate.enter="rl-fade-in">{{ message }}</rl-alert>
+  }
+  @if (actionError(); as message) {
+    <rl-alert tone="danger">{{ message }}</rl-alert>
+  }
+
+  @if (loading()) {
+    <p class="rl-muted">Cargando equipo…</p>
+  } @else if (loadFailed()) {
+    <rl-alert tone="danger">
+      No pudimos cargar el equipo.
+      <button rlAlertAction type="button" rlButton rlSize="sm" (click)="load()">Reintentar</button>
+    </rl-alert>
+  } @else {
+    <rl-section title="Miembros" [sub]="memberSummary()" headingId="members-title">
+      <div class="rl-grid-tools">
+        <label class="rl-search">
+          <svg lucideSearch aria-hidden="true"></svg>
+          <span class="rl-sr-only">Buscar</span>
+          <input
+            rlControl
+            type="search"
+            placeholder="Buscar por nombre o correo"
+            [value]="query()"
+            (input)="onSearch($event)"
+          />
+        </label>
+      </div>
+      <div class="rl-grid-scroll">
+        <table rlGrid cards>
+          <thead>
+            <tr>
+              <th scope="col">Persona</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Áreas</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (member of visibleMembers(); track member.id) {
+              <tr animate.enter="rl-rise-in" [class.is-disabled]="member.status === 'DISABLED'">
+                <td class="rl-card-title" data-label="Persona">
+                  <span class="rl-person">
+                    <rl-avatar [initials]="initialsOf(member.name)" size="sm" />
+                    <span class="person-text">
+                      <b>{{ member.name }}</b>
+                      @if (isSelf(member)) {
+                        <span class="rl-muted"> (tú)</span>
+                      }
+                      <span class="rl-sub rl-break">{{ member.email }}</span>
+                    </span>
+                  </span>
+                </td>
+                <td data-label="Rol">
+                  @if (mayChangeRole(member)) {
+                    <select
+                      rlControl
+                      rlSize="sm"
+                      class="role-select"
+                      [attr.aria-label]="'Rol de ' + member.name"
+                      [disabled]="busyMemberId() === member.id"
+                      (change)="changeRole(member, $event)"
+                    >
+                      @for (role of assignableRoles(); track role) {
+                        <option [value]="role" [selected]="role === member.role">
+                          {{ roleLabel(role) }}
+                        </option>
+                      }
+                    </select>
+                  } @else {
+                    {{ roleLabel(member.role) }}
+                  }
+                </td>
+                <td data-label="Áreas">
+                  <span class="area-tags">
+                    @if (member.role === 'AGENT') {
+                      @for (label of areaTags(member); track $index) {
+                        <rl-tag tone="blue">{{ label }}</rl-tag>
+                      } @empty {
+                        <span class="rl-muted">Sin áreas</span>
+                      }
+                    } @else {
+                      <rl-tag tone="neutral">Todas las áreas</rl-tag>
+                    }
+                  </span>
+                </td>
+                <td data-label="Estado">
+                  <rl-badge [tone]="member.status === 'ACTIVE' ? 'success' : 'neutral'">
+                    {{ statusLabels[member.status] }}
+                  </rl-badge>
+                </td>
+                <td class="rl-card-actions rl-right" data-label="Acciones">
+                  @if (mayManage(member)) {
+                    <button
+                      type="button"
+                      rlButton="link"
+                      rlSize="sm"
+                      [rlMenuTrigger]="actions"
+                      rlMenuAlign="end"
+                      [attr.aria-label]="'Acciones de ' + member.name"
+                    >
+                      Acciones <svg lucideChevronDown [size]="16" aria-hidden="true"></svg>
+                    </button>
+                    <ng-template #actions>
+                      <div rlMenu>
+                        @if (mayEditAreas(member)) {
+                          <button
+                            type="button"
+                            rlMenuItem
+                            (rlMenuItemTriggered)="areasTarget.set(member)"
+                          >
+                            Editar áreas
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          rlMenuItem
+                          (rlMenuItemTriggered)="passwordTarget.set(member)"
+                        >
+                          Asignar contraseña temporal
+                        </button>
+                        <div class="rl-menu-sep"></div>
+                        <button
+                          type="button"
+                          rlMenuItem
+                          [rlMenuItemDanger]="member.status === 'ACTIVE'"
+                          [rlMenuItemDisabled]="busyMemberId() === member.id"
+                          (rlMenuItemTriggered)="askStatusChange(member)"
+                        >
+                          {{ member.status === 'ACTIVE' ? 'Desactivar' : 'Reactivar' }}
+                        </button>
+                      </div>
+                    </ng-template>
+                  } @else {
+                    <span class="rl-muted rl-small">Sin acciones</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="rl-grid-empty">
+                  {{
+                    query().trim()
+                      ? 'No hay personas que coincidan con la búsqueda.'
+                      : 'Todavía no hay personas en el equipo.'
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </rl-section>
+
+    <rl-section title="Invitaciones pendientes" headingId="invitations-title">
+      @if (invitations().length === 0) {
+        <p class="rl-muted">No hay invitaciones pendientes.</p>
+      } @else {
+        <div class="rl-grid-scroll">
+          <table rlGrid cards>
+            <thead>
+              <tr>
+                <th scope="col">Correo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="rl-sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (invitation of invitations(); track invitation.id) {
+                <tr animate.enter="rl-rise-in" animate.leave="rl-fade-out">
+                  <td class="rl-card-title" data-label="Correo">
+                    <b class="rl-break">{{ invitation.email }}</b>
+                  </td>
+                  <td data-label="Rol">{{ roleLabel(invitation.role) }}</td>
+                  <td data-label="Vence">{{ invitation.expiresAt | date: 'd MMM y, HH:mm' }}</td>
+                  <td data-label="Estado">
+                    <rl-badge tone="warning">Pendiente</rl-badge>
+                  </td>
+                  <td class="rl-card-actions rl-right" data-label="Acciones">
+                    @if (mayCancelInvitation(invitation)) {
+                      <button
+                        type="button"
+                        rlButton="link"
+                        rlSize="sm"
+                        [disabled]="busyInvitationId() !== null"
+                        (click)="cancelInvitation(invitation)"
+                      >
+                        Anular
+                      </button>
+                    } @else {
+                      <span class="rl-muted rl-small">Sin acciones</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </rl-section>
+  }
+</rl-page>
+
+@switch (openDialog()) {
+  @case ('create') {
+    <rl-create-member-dialog
+      [roles]="assignableRoles()"
+      (created)="onMemberCreated($event)"
+      (closed)="openDialog.set(null)"
+    />
+  }
+  @case ('invite') {
+    <rl-invite-dialog
+      [roles]="assignableRoles()"
+      (invited)="onInvitationSent($event)"
+      (closed)="openDialog.set(null)"
+    />
+  }
+}
+
+@if (areasTarget(); as member) {
+  <rl-team-access-dialog
+    [member]="member"
+    [companies]="companies()"
+    (saved)="onAccessSaved($event)"
+    (closed)="areasTarget.set(null)"
+  />
+}
+
+@if (passwordTarget(); as member) {
+  <rl-temporary-password-dialog
+    [member]="member"
+    (saved)="onTemporaryPasswordSaved(member)"
+    (closed)="passwordTarget.set(null)"
+  />
+}
+
+@if (statusTarget(); as member) {
+  <rl-confirm-dialog
+    [title]="(member.status === 'ACTIVE' ? 'Desactivar a ' : 'Reactivar a ') + member.name"
+    [message]="statusMessage(member)"
+    [confirmLabel]="member.status === 'ACTIVE' ? 'Desactivar' : 'Reactivar'"
+    [danger]="member.status === 'ACTIVE'"
+    [busy]="statusBusy()"
+    (confirmed)="confirmStatusChange()"
+    (cancelled)="cancelStatusChange()"
+  />
+}

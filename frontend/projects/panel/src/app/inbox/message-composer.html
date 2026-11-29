@@ -1,0 +1,26 @@
+<label class="rl-sr-only" for="composer-text">Escribe una respuesta</label>
+<textarea
+  id="composer-text"
+  rows="2"
+  placeholder="Escribe tu respuesta. Enter envía, Mayús + Enter agrega una línea."
+  [maxLength]="maxLength"
+  [value]="draft()"
+  [disabled]="sending()"
+  (input)="onInput($event)"
+  (keydown)="onKeydown($event)"
+></textarea>
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+<div class="foot">
+  <span class="hint">Lo verá el visitante</span>
+  @if (counterVisible()) {
+    <span class="counter" [class.is-full]="draft().length >= maxLength"
+      >{{ draft().length }}/{{ maxLength }}</span
+    >
+  }
+  <button type="button" rlButton="primary" rlSize="sm" [disabled]="!canSend()" (click)="send()">
+    <svg lucideSend aria-hidden="true"></svg>
+    Enviar
+  </button>
+</div>

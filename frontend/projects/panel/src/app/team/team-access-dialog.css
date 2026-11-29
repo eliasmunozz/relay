@@ -1,0 +1,44 @@
+.company {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.company + .company {
+  margin-top: 8px;
+}
+
+.company-name {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--rl-line);
+}
+
+.area-name {
+  margin: 0;
+  font-weight: 500;
+}
+
+.sites summary {
+  padding: 4px 0;
+  color: var(--rl-action);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.site-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}

@@ -1,0 +1,60 @@
+<rl-dialog [title]="title()" [busy]="submitting()" (closed)="closed.emit()">
+  <form
+    id="category-dialog-form"
+    class="rl-stack"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+  >
+    <div class="rl-fields">
+      <rl-field
+        layout="stack"
+        label="Nombre"
+        for="category-name"
+        [required]="true"
+        [error]="fieldError('name')"
+      >
+        <input
+          id="category-name"
+          rlControl
+          type="text"
+          formControlName="name"
+          autocomplete="off"
+          [attr.aria-invalid]="fieldError('name') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('name') ? 'category-name-error' : null"
+        />
+      </rl-field>
+
+      <rl-field
+        layout="stack"
+        label="Descripción (opcional)"
+        for="category-description"
+        [error]="fieldError('description')"
+      >
+        <textarea
+          id="category-description"
+          rlControl
+          rows="3"
+          formControlName="description"
+          [attr.aria-invalid]="fieldError('description') ? 'true' : null"
+          [attr.aria-describedby]="fieldError('description') ? 'category-description-error' : null"
+        ></textarea>
+      </rl-field>
+    </div>
+
+    <div aria-live="polite">
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </div>
+  </form>
+
+  <ng-container rlDialogFoot>
+    <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+      Cancelar
+    </button>
+    <button type="submit" form="category-dialog-form" rlButton="primary" [disabled]="submitting()">
+      {{ submitting() ? 'Guardando…' : submitLabel() }}
+    </button>
+  </ng-container>
+</rl-dialog>

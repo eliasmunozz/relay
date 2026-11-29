@@ -1,0 +1,73 @@
+<rl-dialog title="Invitar a una persona" (closed)="closed.emit()">
+  @if (link(); as url) {
+    <p class="rl-muted">Comparte este enlace. Sirve una sola vez y vence en 7 días.</p>
+
+    <div class="copy-row">
+      <input
+        #linkField
+        id="invite-link"
+        rlControl
+        class="rl-mono"
+        type="text"
+        readonly
+        [value]="url"
+        aria-label="Enlace de invitación"
+        (focus)="linkField.select()"
+      />
+      <button type="button" rlButton (click)="copy(linkField)">Copiar</button>
+    </div>
+    <div class="copy-messages" aria-live="polite">
+      <p class="rl-muted rl-small">También se lo enviamos por correo.</p>
+      @if (copyMessage(); as message) {
+        <p class="rl-muted rl-small">{{ message }}</p>
+      }
+    </div>
+  } @else {
+    <p class="rl-muted">Le enviaremos un enlace para unirse con el rol que elijas.</p>
+
+    <form id="invite-form" class="rl-fields" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <rl-field
+        label="Correo"
+        for="invite-email"
+        layout="stack"
+        [required]="true"
+        [error]="emailError()"
+      >
+        <input
+          rlControl
+          id="invite-email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          [attr.aria-invalid]="emailError() ? 'true' : null"
+          [attr.aria-describedby]="emailError() ? 'invite-email-error' : null"
+        />
+      </rl-field>
+
+      <rl-field label="Rol" for="invite-role" layout="stack">
+        <select rlControl id="invite-role" formControlName="role">
+          @for (role of roles(); track role) {
+            <option [value]="role">{{ roleLabel(role) }}</option>
+          }
+        </select>
+      </rl-field>
+
+      @if (formError(); as message) {
+        <rl-alert tone="danger">{{ message }}</rl-alert>
+      }
+    </form>
+  }
+
+  <ng-container rlDialogFoot>
+    @if (link() !== null) {
+      <button type="button" rlButton="primary" (click)="closed.emit()">Listo</button>
+    } @else {
+      <button type="button" rlButton="ghost" [disabled]="submitting()" (click)="closed.emit()">
+        Cancelar
+      </button>
+      <button type="submit" form="invite-form" rlButton="primary" [disabled]="submitting()">
+        {{ submitting() ? 'Invitando…' : 'Invitar' }}
+      </button>
+    }
+  </ng-container>
+</rl-dialog>
